@@ -1,0 +1,36 @@
+{
+  "name": "laegos-datacore",
+  "version": "1.0.0",
+  "description": "DataCore: canonical Laegna / Waveweaver number-space library for LaeGOS-Alpha. Port of the hand-written decoder.py and extensions.py into dependency-free ES modules.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./decoder": "./src/decoder.js",
+    "./extensions": "./src/extensions.js",
+    "./database": "./src/database.js",
+    "./number-types": "./src/number-types.js"
+  },
+  "files": [
+    "src",
+    "docs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --input-type=module -e \"import('./src/index.js').then(m=>console.log('DataCore OK, exports:',Object.keys(m).length))\""
+  },
+  "keywords": [
+    "laegna",
+    "waveweaver",
+    "base4",
+    "number-system",
+    "laegos",
+    "laeplane"
+  ],
+  "license": "SEE LICENSE IN ../../LICENCE.md",
+  "author": "tambetvali",
+  "private": true
+}
