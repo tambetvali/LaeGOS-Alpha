@@ -56,6 +56,7 @@ export {
   applyBounds,
   applyFloat,
   applyOctave,
+  applyDecimalGlyphs,
   applyOrder,
   applyExtensions,
   mergeDatabases,

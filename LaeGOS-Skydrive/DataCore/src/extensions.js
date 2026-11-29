@@ -250,6 +250,36 @@ export function applyOctave(data) {
 }
 
 /**
+ * ExtAnimator side effect: copy the active glyph into the Decimal block.
+ *
+ * In extensions.py the Animator builds its playback rows with
+ * `pnumber["T"] = number["Decimal"]` — an alias, not a copy — and then writes
+ * `T["Laegna"]` / `T["Wave"]`. That assignment therefore mutates the shared
+ * Decimal block of the canonical data, which is why complete.json carries
+ * `Decimal.Laegna` and `Decimal.Wave` on every row even though decoder.py
+ * never emits them.
+ *
+ * The glyph source depends on the chapter:
+ *   R = 0.5 (the tiny binary space) -> the Bin form ("W", "VU", ...)
+ *   otherwise                      -> the Num form ("W", "II", ...)
+ *
+ * @param {object} data
+ * @returns {object}
+ */
+export function applyDecimalGlyphs(data) {
+  for (const chapter of data.chapters) {
+    const binary = chapter.R === 0.5;
+    for (const number of chapter.numbers) {
+      const laegna = number.Laegna || {};
+      const wave = number.Wave || {};
+      number.Decimal.Laegna = binary ? laegna.Bin : laegna.Num;
+      number.Decimal.Wave = binary ? wave.Bin : wave.Num;
+    }
+  }
+  return data;
+}
+
+/**
  * ExtChapterOrder: rebuild each chapter so that `numbers` is the LAST key.
  *
  * The canonical files keep the long row array last for readability and for
@@ -271,10 +301,11 @@ export function applyOrder(data) {
  * Run the full extension pipeline over one canonical database, in the order
  * the canonical script intends:
  *
- *   1. Bounds   (needed by Float and Octave)
+ *   1. Bounds        (needed by Float and Octave)
  *   2. Float
  *   3. Octave
- *   4. Order    (so `numbers` stays last)
+ *   4. DecimalGlyphs (Animator side effect: Decimal.Laegna / Decimal.Wave)
+ *   5. Order         (so `numbers` stays last)
  *
  * The input is not mutated; a clone is returned.
  *
@@ -286,9 +317,54 @@ export function applyExtensions(data) {
   applyBounds(working);
   applyFloat(working);
   applyOctave(working);
+  applyDecimalGlyphs(working);
   applyOrder(working);
   return working;
 }
+
+/**
+ * The extension pipeline as data, so servers, docs and UIs can list the
+ * passes without hard-coding them.
+ *
+ * @type {{id: string, source: string, description: string, requires: string[], apply: (data: object) => object}[]}
+ */
+export const extensionPipeline = [
+  {
+    id: "bounds",
+    source: "ExtChapterBounds",
+    description: "Adds chapter Bounds {bounded, full, half}.",
+    requires: [],
+    apply: applyBounds,
+  },
+  {
+    id: "float",
+    source: "ExtFloat",
+    description: "Adds Float {Num, Value, Signed} percentages and units.",
+    requires: ["bounds"],
+    apply: applyFloat,
+  },
+  {
+    id: "octave",
+    source: "ExtOctave",
+    description: "Adds Octave {Num, Lower, Higher} layered positions.",
+    requires: ["bounds"],
+    apply: applyOctave,
+  },
+  {
+    id: "decimal-glyphs",
+    source: "ExtAnimator (alias side effect)",
+    description: "Copies the active glyph into Decimal.Laegna and Decimal.Wave.",
+    requires: [],
+    apply: applyDecimalGlyphs,
+  },
+  {
+    id: "order",
+    source: "ExtChapterOrder",
+    description: "Re-inserts chapter numbers last, keeping files diff-stable.",
+    requires: [],
+    apply: applyOrder,
+  },
+];
 
 /**
  * Merge several canonical databases into one, chapter by chapter.
