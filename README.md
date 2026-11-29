@@ -60,6 +60,18 @@ The same static site is published at [spireason.neocities.org/LaeGOS-Alpha](http
 
 Every document is reachable from two indexes: [LaeGOS-Skydrive/DataCore/index.html](LaeGOS-Skydrive/DataCore/index.html) for the number system and [LaeGOS-Skydrive/DataServer/index.html](LaeGOS-Skydrive/DataServer/index.html) for the server and tests. [GettingStarted.md](LaeGOS-Skydrive/DataCore/GettingStarted.md) offers three reading paths: use the numbers, understand them, or implement them.
 
+## Keeping a single visible branch
+
+Work happens on `appjet` and is promoted to `main`, so `main` always shows the current, tested state and `appjet` stays available as the recovery point.
+
+To promote:
+
+```bash
+tools/promote-to-main.sh          # fast-forwards main from appjet, refuses anything unsafe
+```
+
+The script stops unless `main` is an ancestor of `appjet`, so it can only ever fast-forward and never rewrites history. If you would rather have commits land on `main` directly, select `main` as the workspace branch in the AppJet settings and every later change goes there without a promotion step.
+
 ---
 
 ![LaeGOS Alpha](LaeGOS-Alpha.png)
