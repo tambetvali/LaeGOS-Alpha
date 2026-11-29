@@ -193,13 +193,57 @@ curl -s "localhost:3000/api/database/lanes/chapter?R=1" | jq '.'
 
 * **This repository** ships the small copy documented above; it is the one the
   tests assert and the one the site loads.
-* **LaeLane / LaeGOS** hold the larger database in the same `SC5N` format: more
-  radii and more glyph steps, same root keys, same record shape.
-* Because both use the same format tag and record schema, a consumer written
-  against this file works against the larger one — read `format[0]`, then walk
-  `R[radius][glyph][step]`, and do not assume which radii exist.
+* **The larger upstream copy lives in `tambetvali/LaeLane`**, under
+  `CanvasMode/lanedatabase/`. Verified at HEAD:
 
-When you add radii or glyphs to the larger copy, keep the four axes and the five
+```
+CanvasMode/lanedatabase/
+  README.md               the R/T model: what a lane is, why the tree is shaped this way
+  lanes.json              the lane records
+  fullRs/R0.5.json        one file per radius
+  fullRs/R1.json
+  fullRs/R2.json
+  fullRs/R3.json
+  fullRs/R4.json
+  boundaries.json
+  numbers.simp/STRUCTURE.md
+  numbers/                rendered SVG/PNG per radius
+```
+
+* **`tambetvali/LaeGOS` does not carry the lane JSON.** At HEAD its only lane
+  artefact is `History/0004lanes.md`, a narrative document. So "the LaeLane
+  database in LaeGOS" means the discussion of it, not the data: the data lives
+  in the LaeLane repository.
+
+### 7.1 The R/T model
+
+Upstream describes lanes with two indices:
+
+| Index | Role |
+| --- | --- |
+| `R` | partitions the *exponential* growth of the number space — digit-length blocks. |
+| `T` | enumerates the *linear* sequence inside one such exponential block. |
+
+A lane is an *ideal ordered line*: linear in its own coordinate system,
+**exponential** in the number structure underneath, and projective because it
+compresses that exponential hierarchy into a linear geometric form.
+
+The `R` here is the same `R` this repository uses. Upstream frames it as the
+exponential partition rather than as "radius", but the two coincide: `R` is how
+many digit positions the block spans.
+
+### 7.2 What that means for a consumer
+
+* Check `format[0] === "SC5N"` first, then walk `R[radius][glyph][step]` — and do
+  not assume which radii exist. This repository has `0.5, 1, 2, 3`; upstream adds
+  `4`.
+* Upstream splits radii across separate files (`fullRs/R2.json`); this repository
+  keeps one `lanes.json` with every radius under a single `R` key. To combine,
+  merge by radius key.
+* The per-record schema of `fullRs/*.json` was **not** parsed when this page was
+  written; read `format` and one record before relying on field names there.
+
+When you add radii or glyphs to either copy, keep the four axes and the five
 record fields intact, and bump `format[1]` if the shape itself changes.
 
 ## Next
