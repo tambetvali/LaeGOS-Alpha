@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"
+  data-repo-dir="LaeGOS-Skydrive/Examples"
+  data-repository-root="https://github.com/tambetvali/LaeGOS-Alpha/"
+  data-appjet-root="https://x00zkotiw3.dev.onappjet.com/"
+  data-website-root="https://spireason.neocities.org/LaeGOS-Alpha/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Index of the canonical Laegna number databases and the hand-written Python generators in the Examples folder.">
+  <title>Examples — canonical Laegna databases</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0e1622; color: #eef4ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(1.2rem, 5vw, 4rem); background: linear-gradient(150deg, #0e1622, #16273d); }
+    main { width: min(64rem, 100%); margin: 0 auto; }
+    h1 { font-size: clamp(1.9rem, 4vw, 3rem); margin: 0 0 .3rem; }
+    h2 { margin: 2.2rem 0 .6rem; font-size: 1.25rem; }
+    a { color: #9ce5d0; }
+    p, li { color: #cfdcea; line-height: 1.55; }
+    .lede { color: #a9bdd4; }
+    .card { margin-top: 1.3rem; padding: 1.1rem 1.2rem; border: 1px solid #3c5675; border-radius: .9rem; background: #15243acc; }
+    .addresses p { margin: .45rem 0; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    caption { text-align: left; color: #a9bdd4; padding-bottom: .5rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #2c4259; vertical-align: top; }
+    th { color: #8fb2cf; font-weight: 600; }
+    code { background: #0c1420; padding: .1rem .35rem; border-radius: .3rem; overflow-wrap: anywhere; }
+    nav.crumbs { margin-bottom: 1rem; font-size: .9rem; }
+    footer { margin-top: 2.5rem; color: #8ea6bd; font-size: .85rem; }
+    .warn { border-left: 3px solid #d8a657; padding-left: .9rem; color: #e6d3ae; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="crumbs"><a href="../../index.html">LaeGOS-Alpha</a> / <a href="../index.html">LaeGOS-Skydrive</a> / Examples</nav>
+
+    <h1>Examples — canonical databases</h1>
+    <p class="lede">This folder is the specification. Every generator in the repository is tested against these files, so treat them as source of truth rather than generated output.</p>
+
+    <section class="card addresses" aria-labelledby="addresses">
+      <h2 id="addresses" style="margin-top:0">Where this folder lives</h2>
+      <p>GitHub: <a id="repo-link" href="https://github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/Examples">github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/Examples</a></p>
+      <p>AppJet: <a id="appjet-link" href="https://x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/Examples/">x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/Examples/</a></p>
+      <p>Neocities: <a id="neocities-link" href="https://spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/Examples/">spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/Examples/</a></p>
+    </section>
+
+    <h2>Canonical data</h2>
+    <table>
+      <caption>Field-by-field documentation for every file below is in <a href="../DataCore/NumberDatabase.md">NumberDatabase.md</a>.</caption>
+      <thead><tr><th>File</th><th>What it holds</th><th>Open</th></tr></thead>
+      <tbody>
+        <tr><td>complete.json</td><td>Canonical complete database: the base rows with the extension passes applied. Stays canonical.</td><td><a href="./complete.json">raw</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/complete.json">GitHub</a></td></tr>
+        <tr><td>numbers.json</td><td>The decoded number rows.</td><td><a href="./numbers.json">raw</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/numbers.json">GitHub</a></td></tr>
+        <tr><td>numbers.bin.json</td><td>The tiny binary database, documented row by row in NumberDatabase.md.</td><td><a href="./numbers.bin.json">raw</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/numbers.bin.json">GitHub</a></td></tr>
+        <tr><td>lanes.json</td><td>The SC5N lane table: the four axes, and the operators <code>I=-2, O=-1, A=+1, E=+2</code>.</td><td><a href="./lanes.json">raw</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/lanes.json">GitHub</a></td></tr>
+        <tr><td>octaves.json</td><td>The octave table.</td><td><a href="./octaves.json">raw</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/octaves.json">GitHub</a></td></tr>
+        <tr><td>animation.json</td><td>Data behind the animation example.</td><td><a href="./animation.json">raw</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/animation.json">GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Canonical generators</h2>
+    <table>
+      <thead><tr><th>File</th><th>What it does</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr><td>decoder.py</td><td>The hand-written decoder: abstract Laegna number space into its stored format.</td><td><a href="./decoder.py">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/decoder.py">GitHub</a> · <a href="../DataCore/DecoderReference.md">guide</a></td></tr>
+        <tr><td>extensions.py</td><td>Adds features to the decoded result while keeping the initial implementation canonical.</td><td><a href="./extensions.py">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/extensions.py">GitHub</a> · <a href="../DataCore/ExtensionsReference.md">guide</a></td></tr>
+        <tr><td>sheepcounter.js</td><td>Supporting JavaScript example from the author.</td><td><a href="./sheepcounter.js">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/sheepcounter.js">GitHub</a></td></tr>
+        <tr><td>animation.js</td><td>Supporting JavaScript for the animation example.</td><td><a href="./animation.js">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/Examples/animation.js">GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Author's notes</h2>
+    <div class="card">
+      <ul>
+        <li><a href="./laegna.md">laegna.md</a> — the original framing of the number system.</li>
+        <li><a href="./laegnawaves.md">laegnawaves.md</a> — notes on the wave interpretation.</li>
+        <li><a href="./README.md">README.md</a> — the folder's own notes.</li>
+      </ul>
+    </div>
+
+    <h2>How to use these files safely</h2>
+    <div class="card">
+      <p class="warn">Do not regenerate these files to make a test pass. A change here is a specification change: write down the reason, keep it in its own commit, and expect both suites to be updated with it.</p>
+      <p>To check that your own implementation agrees with them, run <code>npm test</code> from the repository root, or point the server at them and compare live with <code>/api/verify</code>. See <a href="../DataServer/index.html">DataServer</a> for the API and <a href="../DataCore/Contributing.md">Contributing.md</a> for the workflow.</p>
+    </div>
+
+    <footer>Examples · LaeGOS-Alpha · <a href="../DataCore/index.html">DataCore docs</a> · <a href="../DataServer/index.html">DataServer</a></footer>
+  </main>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const dir = (root.dataset.repoDir || "").replace(/^\/+|\/+$/g, "");
+      const trim = (value) => `${String(value).replace(/\/+$/, "")}/`;
+      const repo = trim(root.dataset.repositoryRoot) + (dir ? `tree/main/${dir}` : "");
+      const appjet = trim(root.dataset.appjetRoot) + (dir ? `${dir}/` : "");
+      const site = trim(root.dataset.websiteRoot) + (dir ? `${dir}/` : "");
+      const set = (id, href) => {
+        const link = document.getElementById(id);
+        if (!link) return;
+        link.href = href;
+        link.textContent = href;
+      };
+      set("repo-link", repo);
+      set("appjet-link", appjet);
+      set("neocities-link", site);
+    })();
+  </script>
+</body>
+</html>
