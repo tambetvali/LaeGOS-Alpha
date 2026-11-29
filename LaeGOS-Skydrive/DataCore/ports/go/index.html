@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"
+  data-repo-dir="LaeGOS-Skydrive/DataCore/ports/go"
+  data-repository-root="https://github.com/tambetvali/LaeGOS-Alpha/"
+  data-appjet-root="https://x00zkotiw3.dev.onappjet.com/"
+  data-website-root="https://spireason.neocities.org/LaeGOS-Alpha/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Go port of the Laegna decoder: laegna.go, its tests, and how to run them against the shared vectors and the canonical numbers.json.">
+  <title>Go port — Laegna decoder</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0e1622; color: #eef4ff; }
+    body { margin: 0; padding: clamp(1.2rem, 5vw, 4rem); background: linear-gradient(150deg, #0e1622, #16273d); }
+    main { width: min(60rem, 100%); margin: 0 auto; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 .3rem; }
+    h2 { margin: 2rem 0 .6rem; font-size: 1.2rem; }
+    a { color: #9ce5d0; }
+    p, li { color: #cfdcea; line-height: 1.55; }
+    .lede { color: #a9bdd4; }
+    .card { margin-top: 1.2rem; padding: 1rem 1.1rem; border: 1px solid #3c5675; border-radius: .9rem; background: #15243acc; }
+    .addresses p { margin: .4rem 0; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #2c4259; vertical-align: top; }
+    th { color: #8fb2cf; font-weight: 600; }
+    code { background: #0c1420; padding: .1rem .35rem; border-radius: .3rem; overflow-wrap: anywhere; }
+    pre { background: #0c1420; padding: .8rem; border-radius: .6rem; overflow-x: auto; }
+    pre code { background: none; padding: 0; }
+    nav.crumbs { margin-bottom: 1rem; font-size: .9rem; }
+    .ok { border-left: 3px solid #57b894; }
+    footer { margin-top: 2.2rem; color: #8ea6bd; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="crumbs"><a href="../../../../index.html">LaeGOS-Alpha</a> / <a href="../../../index.html">LaeGOS-Skydrive</a> / <a href="../../index.html">DataCore</a> / <a href="../index.html">ports</a> / go</nav>
+
+    <h1>Go port</h1>
+    <p class="lede">The Laegna number space rules in Go 1.21+, with tests that compare the port against the shared vectors and the canonical <code>numbers.json</code>.</p>
+
+    <section class="card addresses" aria-labelledby="addresses">
+      <h2 id="addresses" style="margin-top:0">Where this folder lives</h2>
+      <p>GitHub: <a id="repo-link" href="https://github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore/ports/go">github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore/ports/go</a></p>
+      <p>AppJet: <a id="appjet-link" href="https://x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataCore/ports/go/">x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataCore/ports/go/</a></p>
+      <p>Neocities: <a id="neocities-link" href="https://spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataCore/ports/go/">spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataCore/ports/go/</a></p>
+    </section>
+
+    <h2>Files</h2>
+    <table>
+      <thead><tr><th>File</th><th>What it is</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr><td><code>laegna.go</code></td><td>The port: digit decoding, value labels, hex and binary labels, chapter rows.</td><td><a href="./laegna.go">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/go/laegna.go">GitHub</a></td></tr>
+        <tr><td><code>laegna_test.go</code></td><td>The tests: shared vectors plus a full comparison against <code>Examples/numbers.json</code> for R=1..4.</td><td><a href="./laegna_test.go">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/go/laegna_test.go">GitHub</a></td></tr>
+        <tr><td><code>go.mod</code></td><td>Module declaration; no third-party dependencies.</td><td><a href="./go.mod">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/go/go.mod">GitHub</a></td></tr>
+        <tr><td><code>README.md</code></td><td>The written guide for this port.</td><td><a href="./README.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/go/README.md">GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Run the tests</h2>
+    <pre><code>cd LaeGOS-Skydrive/DataCore/ports/go
+export GOCACHE=/tmp/gocache GOPATH=/tmp/gopath HOME=/tmp   # only if the cache is not writable
+go test ./...</code></pre>
+
+    <div class="card ok">
+      <p style="margin:0"><strong>Verified by execution.</strong> This port was actually run and passes both the shared vectors (<code>../vectors/digits.tsv</code>, <code>../vectors/chapters.tsv</code>) and the canonical database comparison.</p>
+    </div>
+
+    <footer>
+      <p>Back to <a href="../index.html">the ports index</a> · <a href="../../index.html">DataCore</a> · canonical data in <a href="../../../Examples/numbers.json">Examples/numbers.json</a></p>
+    </footer>
+  </main>
+</body>
+</html>
