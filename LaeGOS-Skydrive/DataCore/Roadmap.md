@@ -1,0 +1,85 @@
+# Roadmap and development plan
+
+This is a working plan, not a promise list. Each item states what is done, what is
+next, and what would count as finished.
+
+## Done
+
+| Area | State |
+| --- | --- |
+| Canonical data identified | Six JSON files in `Examples/` are canonical: `numbers.json`, `numbers.bin.json`, `complete.json`, `lanes.json`, `octaves.json`, `animation.json`. |
+| Python implementations tested | `decoder.py` and `extensions.py` reproduce every canonical file byte for byte (`pytest test/python`, 20 checks). |
+| JavaScript port | `DataCore` regenerates the three number databases exactly (`npm test`, 22 checks). |
+| Fractional radius | `R = 0.5` / `base = 2` handled; digit length is `max(1, round(R))`. |
+| Tiny database documented | `numbers.bin.json` documented row by row. |
+| Lane database documented | `lanes.json` documented field by field, including the `SC5N` format tag. |
+| DataServer | Zero-dependency Node HTTP API + number explorer over the canonical files. |
+| Contributor docs | `Contributing.md`, `NumberSpace.md`, `NumberDatabase.md`, `DecoderReference.md`, `ExtensionsReference.md`, `Lanes.md`, `LaneDatabase.md`. |
+
+## Next
+
+### 1. Number explorer UI
+
+A small browser page that walks the databases: pick a chapter, see the rows, see
+the glyph, hex and binary columns, and see the lane coordinates for the same
+glyph.
+
+*Acceptance:* opening `/` lists every database; selecting a chapter shows its rows;
+selecting a row shows its lane coordinates.
+
+### 2. Cross-implementation fuzzing
+
+Generate random radii/bases with `DataCore` and `decoder.py`, and compare. Today
+the comparison is over the four canonical radii; fuzzing would cover combinations
+the canonical files do not contain.
+
+*Acceptance:* a seeded fuzz run compares ≥ 100 generated chapters with zero diffs,
+and failures report the seed.
+
+### 3. Lane database expansion
+
+Bring the larger upstream lane database (from LaeLane / LaeGOS) into the same
+documented shape, keeping `format[0] === "SC5N"`.
+
+*Acceptance:* the larger file loads, its extra radii are listed, and a consumer
+written against the local copy works unchanged.
+
+### 4. Number-type registry
+
+`LaeGOS-Skydrive/DataLib/number-types.js` already sketches number types
+(`NumberType`, `BinaryDriverType`, `WaveNumberType`). Wire it to `DataCore` so a
+number type is a first-class, testable object.
+
+*Acceptance:* each registered type can render and parse a row, and the registry is
+covered by tests.
+
+### 5. Documentation site
+
+Serve the `DataCore/*.md` pages through `DataServer` so the same content is
+readable on GitHub and in the browser deployment.
+
+*Acceptance:* every documented page has a URL, and the index links them.
+
+## Open questions
+
+| Question | Why it matters |
+| --- | --- |
+| Is the fixed `-8` negative frame intentional? | It is reproduced faithfully, but a reader may expect `-half … -1`. Answering it decides whether future data keeps the frame. |
+| Should `SrcAxeY` strings be real JSON pointers? | They currently say `Axes.` while the root key is `axes`. Making them pointers would let tools resolve provenance mechanically. |
+| Should the tiny chapter label negatives `-1` or follow the `-8` frame? | The tiny chapter uses `-1`; the base-4 chapters use the frame. A single rule would simplify consumers. |
+| Do lanes need a revision bump? | Only if the record shape changes; adding radii does not require it. |
+
+## Non-goals
+
+* Replacing the canonical JSON with a database. The files are the deliverable.
+* Rewriting the Python scripts in a different style. Their names and structure are
+  part of the contract.
+* Changing the number space itself. This project documents and verifies it.
+
+## How to pick up work
+
+1. Read [Contributing.md](Contributing.md).
+2. Run `npm run test:all` in `LaeGOS-Skydrive/DataServer` and confirm both suites
+   are green before you change anything.
+3. Take one item from **Next**, and add its acceptance check to the suites as you
+   implement it.
