@@ -67,9 +67,9 @@ All responses are JSON. Errors return `{"error": "..."}` with a 4xx/5xx status.
 | --- | --- |
 | `GET /api` | Index of endpoints. |
 | `GET /api/health` | Liveness plus the DataCore version. |
-| `GET /api/databases` | Every canonical database: bytes, `meta`, chapters, row counts. |
+| `GET /api/databases` | `{"databases": [...], "examples": [...]}` — one summary per canonical database (bytes, `meta`, chapters, row counts) plus the list of every JSON file in `Examples/`. |
 | `GET /api/database/:name` | One whole database (`numbers`, `bin`, `complete`, `lanes`, `octaves`, `animation`). |
-| `GET /api/database/:name/chapter?R=2` | One chapter of a database, selected by radius. |
+| `GET /api/database/:name/chapter?R=2` | One chapter of a database, selected by radius: `{R, base, special, numbers}`. |
 | `GET /api/number-space` | The space itself: radii, bases, sizes. |
 | `GET /api/decode?digits=1,0&R=2` | Decode a digit list into its glyphs and columns. |
 | `GET /api/verify` | Regenerates the databases and reports diffs against the canonical files. |
@@ -79,6 +79,24 @@ All responses are JSON. Errors return `{"error": "..."}` with a 4xx/5xx status.
 
 Anything that is not `/api/...` is served as a static file from the repository
 root, so the existing site (and its `index.html`) keeps working.
+
+### Response shapes
+
+Two endpoints return a wrapped object rather than a bare array, because they
+carry a companion list alongside the payload:
+
+```jsonc
+// GET /api/databases
+{ "databases": [ { "name": "numbers", "file": "numbers.json", "chapters": [...] } ],
+  "examples":  [ "animation.json", "complete.json", "numbers.bin.json" ] }
+
+// GET /api/database  (no name given)
+{ "databases": [ "numbers", "bin", "complete", "lanes", "octaves", "animation" ] }
+```
+
+So the first database name is at `databases[0].name`, and the chapter radius is
+at the top level of a chapter response (`R`, `base`). Everything else returns the
+database or chapter object directly.
 
 ### Examples
 
