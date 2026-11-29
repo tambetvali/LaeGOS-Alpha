@@ -1,8 +1,8 @@
 /**
  * DataCore — canonical Laegna / Waveweaver number space, in JavaScript.
  *
- * This is the single entry point for every Data* project (DataServer, DataCode,
- * DataLib, DataGfx) and for third-party implementations that want to be
+ * Single entry point for every Data* project (DataServer, DataCode, DataLib,
+ * DataGfx) and for third-party implementations that want to be
  * database-compatible with the canonical Python scripts:
  *
  *   Examples/decoder.py     -> src/decoder.js
@@ -10,7 +10,7 @@
  *
  * Quick start
  * -----------
- *   import { buildDatabase, applyExtensions } from "laegos-datacore";
+ *   import { buildDatabase, applyExtensions, mergeDatabases } from "laegos-datacore";
  *
  *   const canonical = buildDatabase([1, 2, 3, 4], 4); // numbers.json shape
  *   const extended  = applyExtensions(canonical);     // complete.json shape
@@ -18,7 +18,7 @@
  * Compatibility contract
  * ----------------------
  * `buildDatabase` must equal `Examples/numbers.json` and
- * `Examples/numbers.bin.json` byte for byte (as JSON), and
+ * `Examples/numbers.bin.json`, and
  * `applyExtensions(mergeDatabases([bin, numbers]))` must equal
  * `Examples/complete.json`. `npm test` in DataServer enforces both.
  *
@@ -27,11 +27,12 @@
 
 export {
   // Number-space decoding (decoder.py)
-  DIGIT_GLYPHS,
+  DIGIT_LETTERS,
   HEX_TABLE,
   BIN_TABLE,
-  INFINITY_GLYPH,
+  SPECIAL_GLYPHS,
   num2let,
+  normalizeDigits,
   num2hex,
   num2bin,
   extremeBin,
@@ -41,8 +42,8 @@ export {
   laegnaWaveHexLabel,
   numberList,
   LaegnaValueBase4,
-  WaveweaverValueBase4,
   WaveweaverDigitsBase4,
+  WaveweaverValueBase4,
   Rib,
   MathScript,
   buildDatabase,
