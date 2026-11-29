@@ -1,3 +1,51 @@
+# Start here: the number system
+
+This repository contains a complete, tested number system: canonical JSON
+databases, the hand-written Python generators, and a JavaScript implementation
+that reproduces them exactly.
+
+**If you want to build your own implementation, read these first:**
+
+| Page | What it gives you |
+| --- | --- |
+| [DataCore/NumberSpace.md](LaeGOS-Skydrive/DataCore/NumberSpace.md) | What a Laegna number is; what radius `R` means. |
+| [DataCore/NumberDatabase.md](LaeGOS-Skydrive/DataCore/NumberDatabase.md) | Every canonical JSON file, with the tiny binary database documented row by row. |
+| [DataCore/DecoderReference.md](LaeGOS-Skydrive/DataCore/DecoderReference.md) | `decoder.py` ↔ `decoder.js`: how rows are built. |
+| [DataCore/ExtensionsReference.md](LaeGOS-Skydrive/DataCore/ExtensionsReference.md) | `extensions.py` ↔ `extensions.js`: how features are added while the base rows stay canonical. |
+| [DataCore/Lanes.md](LaeGOS-Skydrive/DataCore/Lanes.md) · [LaneDatabase.md](LaeGOS-Skydrive/DataCore/LaneDatabase.md) | The four axes and the `SC5N` lane database. |
+| [DataCore/Contributing.md](LaeGOS-Skydrive/DataCore/Contributing.md) | How to run the tests, add data, and not break canonical output. |
+| [DataCore/Roadmap.md](LaeGOS-Skydrive/DataCore/Roadmap.md) | What is done, what is next, open questions. |
+
+## Verify the data yourself
+
+```bash
+cd LaeGOS-Skydrive/DataServer
+npm run test:all
+```
+
+This checks, without installing anything:
+
+* `decoder.py` and `extensions.py` regenerate every canonical JSON file in
+  `LaeGOS-Skydrive/Examples/` byte for byte;
+* the JavaScript `DataCore` library reproduces `numbers.json`,
+  `numbers.bin.json` and `complete.json` exactly.
+
+The canonical data is the specification: the scripts are tested against the JSON
+files, not the other way round.
+
+## Explore it in a browser
+
+```bash
+cd LaeGOS-Skydrive/DataServer
+npm start        # then open http://localhost:3000
+```
+
+`DataServer` is a zero-dependency Node server that exposes the databases as JSON
+(`/api/databases`, `/api/database/numbers`, …), regenerates and diffs them live
+(`/api/verify`), and serves these documentation pages.
+
+---
+
 ![LaeGOS Alpha](LaeGOS-Alpha.png)
 
 <br>
