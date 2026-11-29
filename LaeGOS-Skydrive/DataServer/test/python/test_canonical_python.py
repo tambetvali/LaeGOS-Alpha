@@ -224,3 +224,45 @@ def test_extensions_pipeline_keeps_extension_metadata(regenerated):
     complete = json.loads((regenerated / "complete.json").read_text(encoding="utf-8"))
     chapter = complete["chapters"][0]
     assert "Bounds" in chapter or any("Bounds" in key for key in chapter), chapter.keys()
+
+
+# ---------------------------------------------------------------------------
+# Every JSON file in the repository, not only the canonical number databases.
+# Mirrors the JavaScript inventory in DataServer/src/datafiles.js.
+# ---------------------------------------------------------------------------
+
+
+def test_every_repository_json_parses():
+    import json as _json
+    from pathlib import Path as _Path
+
+    repo = _Path(__file__).resolve().parents[4]
+    relaxed = {"LaeGOS-Skydrive/DataRfx/draft.json"}
+    invalid = []
+    for path in sorted(repo.rglob("*.json")):
+        if "node_modules" in path.parts or ".git" in path.parts:
+            continue
+        rel = path.relative_to(repo).as_posix()
+        try:
+            _json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - collect, do not raise
+            if rel not in relaxed:
+                invalid.append(f"{rel}: {exc}")
+    assert invalid == [], f"invalid JSON files: {invalid}"
+
+
+def test_canonical_databases_are_valid_json():
+    import json as _json
+    from pathlib import Path as _Path
+
+    examples = _Path(__file__).resolve().parents[3] / "Examples"
+    for name in [
+        "numbers.json",
+        "numbers.bin.json",
+        "complete.json",
+        "lanes.json",
+        "octaves.json",
+        "animation.json",
+    ]:
+        with open(examples / name, encoding="utf-8") as handle:
+            _json.load(handle)

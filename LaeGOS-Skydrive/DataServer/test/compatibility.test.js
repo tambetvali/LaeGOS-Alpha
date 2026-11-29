@@ -12,6 +12,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  validate as validateDataFiles,
+  loadDataset,
+  listDatasets,
+} from "../src/datafiles.js";
+
+import {
   buildDatabase,
   buildTinyBinaryDatabase,
   applyExtensions,
@@ -276,4 +282,95 @@ test("MathScript toJson has the canonical meta shape", () => {
   assert.equal(json.meta.version, 1);
   assert.equal(json.chapters.length, 2);
   assert.deepEqual(Object.keys(json.chapters[0]), ["R", "base", "numbers"]);
+});
+
+// ---------------------------------------------------------------------------
+// JSON data-file inventory: every JSON file in the repository, not only the
+// canonical number databases. See LaeGOS-Skydrive/DataCore/DataFiles.md.
+// ---------------------------------------------------------------------------
+
+test("every JSON file in the repository parses, apart from documented relaxed files", async () => {
+  const report = await validateDataFiles();
+  assert.deepEqual(report.invalid, [], "files that do not parse");
+  assert.equal(report.ok, true);
+  assert.equal(report.checked, report.files.length);
+  assert.equal(report.relaxedCount, 1, "exactly one relaxed file is expected");
+  assert.equal(report.relaxed[0].path, "LaeGOS-Skydrive/DataRfx/draft.json");
+  assert.ok(report.relaxed[0].note.length > 0, "the relaxed file carries a reason");
+});
+
+test("the canonical number databases appear in the inventory as canonical", async () => {
+  const report = await validateDataFiles();
+  const canonical = report.files.filter((f) => f.kind === "canonical").map((f) => f.path);
+  for (const file of [
+    "numbers.json",
+    "numbers.bin.json",
+    "complete.json",
+    "lanes.json",
+    "octaves.json",
+    "animation.json",
+  ]) {
+    assert.ok(
+      canonical.includes(`LaeGOS-Skydrive/Examples/${file}`),
+      `${file} is inventoried as canonical`,
+    );
+  }
+  assert.ok(report.byKind.manifest >= 3, "manifests are counted separately from data");
+  assert.ok(report.byKind["color-coding"] >= 2, "colour-coding datasets are classified");
+  assert.ok(report.byKind.rfx >= 5, "DataRfx datasets are classified");
+});
+
+test("colour-coding datasets keep their title/sections/groups/items shape", async () => {
+  for (const name of ["colors", "shapes"]) {
+    const data = await loadDataset(name);
+    assert.equal(typeof data.title, "string", `${name}.title`);
+    assert.ok(Array.isArray(data.sections) && data.sections.length > 0, `${name}.sections`);
+    for (const section of data.sections) {
+      assert.equal(typeof section.title, "string", `${name} section title`);
+      assert.ok(Array.isArray(section.groups), `${name} / ${section.title} groups`);
+      for (const group of section.groups) {
+        assert.ok(Array.isArray(group.items), `${name} / ${group.title} items`);
+        for (const item of group.items) {
+          assert.equal(typeof item.symbol, "string", `${name} item symbol`);
+        }
+      }
+    }
+  }
+});
+
+test("reference datasets expose the section keys the docs list", async () => {
+  const laegna = await loadDataset("laegna");
+  assert.equal(laegna.schema.version, "1.0");
+  assert.ok("laegnaBaseAlphabet" in laegna);
+  assert.ok("laegnaNumberSystems" in laegna);
+  assert.ok("laegnaOperators" in laegna);
+  assert.ok("iching" in laegna);
+
+  const physecs = await loadDataset("physecs");
+  assert.ok("laegnaPhysicalAlphabet" in physecs);
+
+  const lacustics = await loadDataset("lacustics");
+  assert.ok("laegnaNotes" in lacustics);
+
+  const laebuddhism = await loadDataset("laebuddhism");
+  assert.ok("laegnaBuddhism" in laebuddhism);
+});
+
+test("the relaxed dataset is refused by the loader with a readable reason", async () => {
+  await assert.rejects(() => loadDataset("rfx-draft"), /relaxed format/);
+  await assert.rejects(() => loadDataset("nope"), /Unknown dataset/);
+});
+
+test("listDatasets covers every reference dataset with its path", () => {
+  const list = listDatasets();
+  assert.equal(list.length, 7);
+  for (const entry of list) {
+    assert.match(
+      entry.path,
+      /^LaeGOS-Skydrive\/(ColorCoding|DataRfx)\/[\w.-]+\.json$/,
+      `${entry.name} path`,
+    );
+    assert.ok(["color-coding", "rfx"].includes(entry.kind), `${entry.name} kind`);
+  }
+  assert.equal(list.filter((entry) => entry.relaxed).length, 1);
 });

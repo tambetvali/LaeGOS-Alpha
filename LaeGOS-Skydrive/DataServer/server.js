@@ -28,6 +28,11 @@ import {
 } from "./src/databases.js";
 import { runAllChecks, countRows } from "./src/compatibility.js";
 import {
+  validate as validateDataFiles,
+  listDatasets,
+  loadDataset,
+} from "./src/datafiles.js";
+import {
   numberList,
   Rib,
   LaegnaValueBase4,
@@ -320,6 +325,20 @@ async function handleApi(res, url) {
           requires: pass.requires,
         })),
       });
+      return;
+    }
+
+    case "data-files": {
+      sendJson(res, 200, await validateDataFiles());
+      return;
+    }
+
+    case "dataset": {
+      if (!arg) {
+        sendJson(res, 200, { datasets: listDatasets() });
+        return;
+      }
+      sendJson(res, 200, { name: arg, data: await loadDataset(arg) });
       return;
     }
 
