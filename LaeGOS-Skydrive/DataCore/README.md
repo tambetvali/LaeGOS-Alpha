@@ -15,6 +15,8 @@ canonical databases, both implementations, and how to contribute:
 | [Contributing.md](Contributing.md) | How to run the tests and add data safely. |
 | [DataFiles.md](DataFiles.md) | Every JSON data file in the repository — colour coding, `DataRfx` reference sets — with shapes and automated checks. |
 | [AIExtensionGuide.md](AIExtensionGuide.md) | For AI agents and humans alike: the frozen decoder, additive extensions, and the loop for adding a feature. |
+| [ports/README.md](ports/README.md) | The same decoder in **Go, C#, Prolog and BASIC** — which compiler each needs, and how their equivalence is proven. |
+| [src/README.md](src/README.md) | The three JavaScript modules: which one you may change and which one stays frozen. |
 | [Roadmap.md](Roadmap.md) | What is done, what is next, what is still open. |
 
 The two implementations live side by side and must agree exactly:
@@ -30,6 +32,17 @@ Quick check that everything still agrees:
 ```bash
 cd ../DataServer && npm run test:all
 ```
+
+## Other languages
+
+`ports/` carries the same decoder into Go, C#, Prolog and BASIC, each with its
+own test program and a README naming the compiler it needs. They are checked
+against vectors generated from the canonical Python script, so they are evidence
+of equivalence rather than independent interpretations. Start at
+[ports/README.md](ports/README.md).
+
+`src/README.md` explains the one structural rule that keeps all of this honest:
+`decoder.js` is frozen, new number features go into `extensions.js`.
 
 ---
 

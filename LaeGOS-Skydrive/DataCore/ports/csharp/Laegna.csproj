@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Laegna</AssemblyName>
+    <RootNamespace>Laegna</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- No PackageReference anywhere in this project: the port uses only the base
+         class library, so restore resolves an empty dependency graph. Keeping the
+         lock file committed lets dependency scanners confirm that instead of
+         reporting unresolved coverage. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+</Project>

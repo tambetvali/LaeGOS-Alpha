@@ -76,6 +76,8 @@
         <tr><td>Roadmap.md</td><td>What is done, what comes next, and the open questions.</td><td><a href="./Roadmap.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/Roadmap.md">GitHub</a></td></tr>
         <tr><td>DataFiles.md</td><td>Every JSON data file in the repository: colour-coding and <code>DataRfx</code> datasets, their shapes, and the tests that check them.</td><td><a href="./DataFiles.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/DataFiles.md">GitHub</a></td></tr>
         <tr><td>AIExtensionGuide.md</td><td>For AI agents and humans: the frozen decoder, the additive extension layer, and the step-by-step loop for adding a feature.</td><td><a href="./AIExtensionGuide.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/AIExtensionGuide.md">GitHub</a></td></tr>
+        <tr><td>ports/README.md</td><td>The same decoder in <strong>Go, C#, Prolog and BASIC</strong>: which compiler each port needs, the exact test command, and how equivalence with the canonical Python script is proven.</td><td><a href="./ports/README.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/README.md">GitHub</a></td></tr>
+        <tr><td>src/README.md</td><td>The three JavaScript modules, the Node version they need, and the rule that keeps <code>decoder.js</code> frozen while <code>extensions.js</code> grows.</td><td><a href="./src/README.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/src/README.md">GitHub</a></td></tr>
       </tbody>
     </table>
 
@@ -88,6 +90,10 @@
         <li><a href="./package.json">package.json</a> — package manifest.</li>
         <li><a href="../Examples/index.html">Examples</a> — the canonical JSON databases these modules are tested against.</li>
         <li><a href="https://github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore/Cfx">Cfx/</a> — reference material for the folder.</li>
+        <li><a href="./ports/go/README.md">ports/go/</a> — Go port; run <code>go test ./...</code> (Go 1.21+).</li>
+        <li><a href="./ports/csharp/README.md">ports/csharp/</a> — C# port; run <code>dotnet run</code> or <code>mcs</code> + <code>mono</code>.</li>
+        <li><a href="./ports/prolog/README.md">ports/prolog/</a> — SWI-Prolog port with a plunit suite.</li>
+        <li><a href="./ports/basic/README.md">ports/basic/</a> — FreeBASIC 1.10+ / QB64 port (plain QBasic cannot run it).</li>
         <li><a href="./Base4.png">Base4.png</a> — the base-4 digit reference image.</li>
       </ul>
     </div>

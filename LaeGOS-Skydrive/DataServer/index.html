@@ -50,8 +50,11 @@
     <div class="card">
       <pre>cd LaeGOS-Skydrive/DataServer
 npm start                 # serves the API and the static site on PORT (default 3000)
-npm test                  # node:test suite over the databases</pre>
+npm test                  # node:test suite over the databases and the language ports
+npm run test:ports        # only the ports; a missing compiler is skipped, not failed
+npm run test:go           # the Go port on its own: go test -v ./...</pre>
       <p>There is nothing to install: the server uses only Node built-ins, so a fresh clone runs immediately. It serves the API under <code>/api</code> and the existing static site from the repository root, so one process covers both.</p>
+      <p>The same decoder also exists in Go, C#, Prolog and BASIC under <a href="../DataCore/ports/README.md">DataCore/ports</a>, each with a self-test that compares it against vectors generated from the canonical Python script. <code>npm test</code> runs those suites too and skips a port whose compiler is not installed.</p>
     </div>
 
     <h2>API</h2>
