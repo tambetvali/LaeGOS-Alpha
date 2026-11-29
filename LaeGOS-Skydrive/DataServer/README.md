@@ -76,6 +76,9 @@ All responses are JSON. Errors return `{"error": "..."}` with a 4xx/5xx status.
 | `GET /api/extensions` | The extension pipeline passes, in order, with their requirements. |
 | `GET /api/docs` | Documentation pages that exist. |
 | `GET /api/doc/:name` | The raw Markdown of one documentation page. |
+| `GET /api/data-files` | Every JSON file in the repository with its kind, size and parse status. `ok` is `true` when every strict file parses; `relaxed` lists the documented exceptions. |
+| `GET /api/dataset` | The reference datasets — colour coding and `DataRfx` — with `name`, `kind`, `path` and a `relaxed` flag. |
+| `GET /api/dataset/:name` | One dataset's parsed JSON. `rfx-draft` is refused with a readable reason because it is not strict JSON. |
 
 Anything that is not `/api/...` is served as a static file from the repository
 root, so the existing site (and its `index.html`) keeps working.
@@ -106,6 +109,7 @@ curl -s localhost:3000/api/databases | jq '.[] | {name, totalRows}'
 curl -s "localhost:3000/api/database/bin/chapter?R=0.5" | jq '.numbers | length'   # 6
 curl -s localhost:3000/api/verify | jq
 curl -s localhost:3000/api/docs | jq '.[] | select(.exists) | .name'
+curl -s localhost:3000/api/data-files | jq '{ok, checked, byKind}'
 ```
 
 `/api/verify` is the quickest manual check: it regenerates in memory and tells you

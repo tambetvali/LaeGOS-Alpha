@@ -48,6 +48,10 @@ export const DOC_FILES = {
   "decoder": "LaeGOS-Skydrive/DataCore/DecoderReference.md",
   "extensions": "LaeGOS-Skydrive/DataCore/ExtensionsReference.md",
   "contributing": "LaeGOS-Skydrive/DataCore/Contributing.md",
+  "getting-started": "LaeGOS-Skydrive/DataCore/GettingStarted.md",
+  "operators": "LaeGOS-Skydrive/DataCore/Operators.md",
+  "data-files": "LaeGOS-Skydrive/DataCore/DataFiles.md",
+  "ai-extension": "LaeGOS-Skydrive/DataCore/AIExtensionGuide.md",
   "roadmap": "LaeGOS-Skydrive/DataCore/Roadmap.md",
 };
 
