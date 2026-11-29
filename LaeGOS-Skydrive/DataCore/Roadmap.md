@@ -15,6 +15,10 @@ next, and what would count as finished.
 | Lane database documented | `lanes.json` documented field by field, including the `SC5N` format tag. |
 | DataServer | Zero-dependency Node HTTP API + number explorer over the canonical files. |
 | Contributor docs | `Contributing.md`, `NumberSpace.md`, `NumberDatabase.md`, `DecoderReference.md`, `ExtensionsReference.md`, `Lanes.md`, `LaneDatabase.md`. |
+| Every JSON file documented | `DataFiles.md` covers the colour-coding and `DataRfx` datasets as well as the canonical databases; `datafiles.js` and `GET /api/data-files` check them, and `/api/dataset/:name` serves them. |
+| AI extension guide | `AIExtensionGuide.md` states the one structural rule (frozen decoder, additive extensions) and the loop for adding a feature, for AI agents and humans alike. |
+| Documentation is tested | `test/docs.test.js` verifies every served document exists and every relative documentation and navigation link resolves. |
+| Navigation pages | `index.html` in the root, `LaeGOS-Skydrive/`, `DataCore/`, `DataServer/` and `Examples/`, each able to build its GitHub, AppJet and Neocities address. |
 
 ## Next
 
