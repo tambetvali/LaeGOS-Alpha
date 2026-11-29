@@ -277,17 +277,23 @@ function toWholeNumber(decimalNum) {
  *   countR(1) === [[0],[1],[2],[3]]
  *   countR(2).length === 16
  *
+ * The digit length is rounded up to at least one, because the tiny binary
+ * database uses R = 0.5: the canonical script allocates 4 ** 0.5 = 2 slots for
+ * it, which is one binary digit.
+ *
  * @param {number} R
  * @param {number[]} [prefix]
+ * @param {number} [base=4]
  * @returns {number[][]}
  */
-export function countR(R, prefix = []) {
+export function countR(R, prefix = [], base = 4) {
+  const length = Math.max(1, Math.round(R));
   const out = [];
-  for (let dig = 0; dig < 4; dig += 1) {
-    if (R === 1) {
+  for (let dig = 0; dig < base; dig += 1) {
+    if (length === 1) {
       out.push([...prefix, dig]);
     } else {
-      out.push(...countR(R - 1, [...prefix, dig]));
+      out.push(...countR(length - 1, [...prefix, dig], base));
     }
   }
   return out;
@@ -342,15 +348,16 @@ export function laegnaWaveHexLabel(numStr, R) {
  * @param {number} [R=1] positive integer radius
  * @returns {Array<object>} rows of {Decimal, Wave, Laegna}
  */
-export function numberList(R = 1) {
-  const total = 4 ** R;
+export function numberList(R = 1, base = 4) {
+  const length = Math.max(1, Math.round(R));
+  const total = base ** length;
   const fullnumbers = Array.from({ length: total }, () => ({
     Decimal: {},
     Wave: {},
     Laegna: {},
   }));
 
-  for (const num of countR(R)) {
+  for (const num of countR(R, [], base)) {
     const wIdx = WaveweaverValueBase4(num) - 1;
     const lIdx = LaegnaValueBase4(num) - 1;
     const glyphs = num2let(num);
@@ -365,7 +372,7 @@ export function numberList(R = 1) {
   const numbers = [];
 
   // Negative infinity.
-  const wInf = "W".repeat(R);
+  const wInf = "W".repeat(length);
   numbers.push({
     Decimal: { Num: "0", Signed: "-inf", Hex: decimalHexLabel("0"), Bin: decimalBinLabel("0") },
     Wave: { Num: wInf, Hex: laegnaWaveHexLabel(wInf, R), Bin: extremeBin(wInf) },
@@ -392,14 +399,14 @@ export function numberList(R = 1) {
   const midVal = half + 0.5;
 
   // -0 and +0.
-  const vZero = "V".repeat(R);
+  const vZero = "V".repeat(length);
   numbers.push({
     Decimal: { Num: midVal, Signed: "-0", Hex: decimalHexLabel(midVal), Bin: null },
     Wave: { Num: vZero, Hex: laegnaWaveHexLabel(vZero, R), Bin: extremeBin(vZero) },
     Laegna: { Num: vZero, Hex: laegnaWaveHexLabel(vZero, R), Bin: extremeBin(vZero) },
   });
 
-  const uZero = "U".repeat(R);
+  const uZero = "U".repeat(length);
   numbers.push({
     Decimal: { Num: midVal, Signed: "+0", Hex: decimalHexLabel(midVal), Bin: null },
     Wave: { Num: uZero, Hex: laegnaWaveHexLabel(uZero, R), Bin: extremeBin(uZero) },
@@ -422,7 +429,7 @@ export function numberList(R = 1) {
   }
 
   // Positive infinity.
-  const infGlyph = "\u2229".repeat(R);
+  const infGlyph = "\u2229".repeat(length);
   numbers.push({
     Decimal: { Num: "2inf", Signed: "+inf", Hex: null, Bin: null },
     Wave: { Num: infGlyph, Hex: laegnaWaveHexLabel(infGlyph, R), Bin: extremeBin(infGlyph) },
@@ -456,7 +463,7 @@ export class Rib {
   constructor(R, b = 4) {
     this.R = R;
     this.b = b;
-    this.numbers = numberList(R);
+    this.numbers = numberList(R, b);
     this.B = b ** R;
     this.halfB = this.B / 2;
     /** @type {[number, number]} negative infinity */

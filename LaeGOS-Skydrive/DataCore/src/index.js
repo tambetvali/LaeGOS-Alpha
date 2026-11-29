@@ -10,27 +10,31 @@
  *
  * Quick start
  * -----------
- *   import { buildDatabase, applyExtensions, mergeDatabases } from "laegos-datacore";
+ *   import { buildDatabase, applyExtensions, numberList } from "./DataCore/src/index.js";
  *
- *   const canonical = buildDatabase([1, 2, 3, 4], 4); // numbers.json shape
- *   const extended  = applyExtensions(canonical);     // complete.json shape
+ *   buildDatabase([1, 2, 3, 4], 4);   // the canonical Examples/numbers.json
+ *   buildTinyBinaryDatabase();        // the canonical Examples/numbers.bin.json
+ *   applyExtensions(merged);          // the canonical Examples/complete.json
  *
- * Compatibility contract
- * ----------------------
- * `buildDatabase` must equal `Examples/numbers.json` and
- * `Examples/numbers.bin.json`, and
- * `applyExtensions(mergeDatabases([bin, numbers]))` must equal
- * `Examples/complete.json`. `npm test` in DataServer enforces both.
- *
- * @module laegos-datacore
+ * The three canonical JSON databases are reproduced field for field; the
+ * DataServer test suite proves it (see DataServer/test/compatibility.test.js).
  */
 
+export const DATACORE_VERSION = "1.0.0";
+
 export {
-  // Number-space decoding (decoder.py)
+  // Digit tables and glyphs
   DIGIT_LETTERS,
   HEX_TABLE,
   BIN_TABLE,
   SPECIAL_GLYPHS,
+
+  // Value functions (the two orderings of the same digits)
+  LaegnaValueBase4,
+  WaveweaverValueBase4,
+  WaveweaverDigitsBase4,
+
+  // Glyph and label helpers
   num2let,
   normalizeDigits,
   num2hex,
@@ -38,21 +42,22 @@ export {
   extremeBin,
   decimalHexLabel,
   decimalBinLabel,
-  countR,
   laegnaWaveHexLabel,
+
+  // Enumeration and number space
+  countR,
   numberList,
-  LaegnaValueBase4,
-  WaveweaverDigitsBase4,
-  WaveweaverValueBase4,
+  tinyBinaryNumberList,
   Rib,
   MathScript,
+
+  // Database builders
   buildDatabase,
+  buildTinyBinaryDatabase,
 } from "./decoder.js";
 
 export {
-  // Feature passes that keep the canonical file canonical (extensions.py)
-  pyFloatRepr,
-  cloneJson,
+  // Extension passes, in canonical order
   chapterBounds,
   applyBounds,
   applyFloat,
@@ -63,6 +68,3 @@ export {
   mergeDatabases,
   extensionPipeline,
 } from "./extensions.js";
-
-/** Library version, kept in sync with package.json. */
-export const DATACORE_VERSION = "1.0.0";

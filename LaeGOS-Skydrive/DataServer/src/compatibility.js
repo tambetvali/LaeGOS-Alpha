@@ -15,7 +15,13 @@
  * the live `/api/verify` endpoint, so the same rules run in both places.
  */
 
-import { buildDatabase, applyExtensions, mergeDatabases, DATACORE_VERSION } from "../../DataCore/src/index.js";
+import {
+  buildDatabase,
+  buildTinyBinaryDatabase,
+  applyExtensions,
+  mergeDatabases,
+  DATACORE_VERSION,
+} from "../../DataCore/src/index.js";
 import { loadDatabase } from "./databases.js";
 
 /**
@@ -96,10 +102,7 @@ export function regenerateNumbers() {
  * @returns {{meta: object, chapters: Array<object>}}
  */
 export function regenerateBin() {
-  return buildDatabase([0.5], 2, {
-    description: "Laegna / Waveweaver tiny number system",
-    special: "binary",
-  });
+  return buildTinyBinaryDatabase();
 }
 
 /**
