@@ -1,0 +1,226 @@
+/**
+ * Unit tests: number-database compatibility.
+ *
+ * These tests are the contract between the hand-written Python scripts
+ * (decoder.py / extensions.py), the checked-in canonical JSON databases and
+ * the JavaScript implementations in DataCore.
+ *
+ * Run with:  npm test        (inside LaeGOS-Skydrive/DataServer)
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  buildDatabase,
+  applyExtensions,
+  mergeDatabases,
+  numberList,
+  Rib,
+  MathScript,
+  LaegnaValueBase4,
+  WaveweaverValueBase4,
+  WaveweaverDigitsBase4,
+  num2let,
+  num2hex,
+  num2bin,
+  countR,
+  laegnaWaveHexLabel,
+  DIGIT_LETTERS,
+  extensionPipeline,
+} from "../../DataCore/src/index.js";
+
+import { loadDatabase } from "../src/databases.js";
+import { regenerateNumbers, regenerateBin, regenerateComplete, runAllChecks, deepDiff } from "../src/compatibility.js";
+
+/* ------------------------------------------------------------------------- */
+/* 1. Canonical database compatibility                                       */
+/* ------------------------------------------------------------------------- */
+
+test("numbers.json is reproduced exactly by DataCore", async () => {
+  const canonical = await loadDatabase("numbers");
+  const generated = regenerateNumbers();
+  assert.deepEqual(deepDiff(generated, canonical), [], "numbers.json mismatch");
+});
+
+test("numbers.bin.json is reproduced exactly by DataCore", async () => {
+  const canonical = await loadDatabase("bin");
+  const generated = regenerateBin();
+  assert.deepEqual(deepDiff(generated, canonical), [], "numbers.bin.json mismatch");
+});
+
+test("complete.json is reproduced exactly by DataCore (extensions included)", async () => {
+  const canonical = await loadDatabase("complete");
+  const generated = regenerateComplete();
+  assert.deepEqual(deepDiff(generated, canonical), [], "complete.json mismatch");
+});
+
+test("every canonical check passes as a group", async () => {
+  const result = await runAllChecks();
+  assert.equal(result.ok, true, JSON.stringify(result.checks.filter((c) => !c.ok), null, 2));
+  assert.equal(result.checks.length, 3);
+});
+
+/* ------------------------------------------------------------------------- */
+/* 2. Structural facts the databases must have                              */
+/* ------------------------------------------------------------------------- */
+
+test("base-4 chapters have the documented row counts", async () => {
+  const data = await loadDatabase("numbers");
+  const counts = data.chapters.map((chapter) => [chapter.R, chapter.numbers.length]);
+  assert.deepEqual(counts, [
+    [1, 8],
+    [2, 20],
+    [3, 68],
+    [4, 260],
+  ]);
+});
+
+test("chapter bounds follow the canonical formula", async () => {
+  const data = await loadDatabase("complete");
+  const bounds = data.chapters.map((chapter) => chapter.Bounds);
+  assert.deepEqual(bounds, [
+    { bounded: 6, full: 2, half: 1 },
+    { bounded: 8, full: 4, half: 2 },
+    { bounded: 20, full: 16, half: 8 },
+    { bounded: 68, full: 64, half: 32 },
+    { bounded: 260, full: 256, half: 128 },
+  ]);
+});
+
+test("R = 4 chapter contains 4**4 + 4 rows (numbers plus infinity padding)", () => {
+  assert.equal(numberList(4).length, 260);
+  assert.equal(new Rib(4).length, 260);
+});
+
+test("every base-4 row carries Decimal, Wave and Laegna blocks", async () => {
+  const data = await loadDatabase("numbers");
+  for (const chapter of data.chapters) {
+    for (const row of chapter.numbers) {
+      for (const block of ["Decimal", "Wave", "Laegna"]) {
+        assert.ok(row[block], `missing ${block} at R=${chapter.R}`);
+        assert.ok("Num" in row[block], `missing ${block}.Num at R=${chapter.R}`);
+      }
+    }
+  }
+});
+
+/* ------------------------------------------------------------------------- */
+/* 3. Decoder primitives (decoder.py parity)                                */
+/* ------------------------------------------------------------------------- */
+
+test("digit glyphs are I, O, A, E", () => {
+  assert.deepEqual(DIGIT_LETTERS, ["I", "O", "A", "E"]);
+  assert.equal(num2let(0), "I");
+  assert.equal(num2let(3), "E");
+});
+
+test("Laegna positional value is base 4 plus one", () => {
+  assert.equal(LaegnaValueBase4([0]), 1);
+  assert.equal(LaegnaValueBase4([1, 1, 2]), 23);
+  assert.equal(LaegnaValueBase4([3, 3]), 16);
+});
+
+test("Waveweaver digit permutation is stable", () => {
+  assert.deepEqual(WaveweaverDigitsBase4([0, 1]), WaveweaverDigitsBase4([0, 1]));
+  assert.equal(typeof WaveweaverValueBase4([1, 2]), "number");
+});
+
+test("countR enumerates base**R digit tuples", () => {
+  assert.equal([...countR(1)].length, 4);
+  assert.equal([...countR(2)].length, 16);
+  assert.deepEqual([...countR(1)], [[0], [1], [2], [3]]);
+});
+
+test("hex and bin labels follow the canonical tables", () => {
+  assert.equal(num2hex([0, 0]), "K");
+  assert.equal(num2hex([3, 3]), "F");
+  assert.equal(num2hex([0]), null); // odd length has no hex pair
+  assert.equal(num2bin([0]), "OO");
+  assert.equal(num2bin([1]), "OA");
+  assert.equal(num2bin([2]), "AO");
+  assert.equal(num2bin([3]), "AA");
+});
+
+test("infinity glyphs collapse for repeated digits", () => {
+  assert.equal(laegnaWaveHexLabel("W", 1), "W");
+  assert.equal(laegnaWaveHexLabel("WW", 2), "W");
+  assert.equal(laegnaWaveHexLabel("WWWW", 4), "WW");
+});
+
+/* ------------------------------------------------------------------------- */
+/* 4. Extension passes                                                       */
+/* ------------------------------------------------------------------------- */
+
+test("extension pipeline documents its passes in order", () => {
+  const ids = extensionPipeline.map((pass) => pass.id);
+  assert.deepEqual(ids, ["bounds", "float", "octave", "decimal-glyphs", "order"]);
+  assert.equal(extensionPipeline[1].requires.includes("bounds"), true);
+});
+
+test("applyExtensions keeps the canonical file untouched", () => {
+  const canonical = buildDatabase([1], 4);
+  const snapshot = JSON.stringify(canonical);
+  const extended = applyExtensions(canonical);
+  assert.equal(JSON.stringify(canonical), snapshot, "input must not be mutated");
+  assert.ok(extended.chapters[0].Bounds);
+  assert.ok(extended.chapters[0].numbers[0].Float);
+  assert.ok(extended.chapters[0].numbers[0].Octave);
+});
+
+test("Float percentages span -200% to 200% on the signed axis", async () => {
+  const data = await loadDatabase("complete");
+  const chapter = data.chapters[1];
+  const first = chapter.numbers[0].Float;
+  const last = chapter.numbers[chapter.numbers.length - 1].Float;
+  assert.equal(first.Signed.Percents, "-200.0%");
+  assert.equal(last.Signed.Percents, "200.0%");
+  assert.equal(first.Num, "0%");
+  assert.equal(last.Num, "100%");
+});
+
+test("Octave zeroes are separated into distinct positions", async () => {
+  const data = await loadDatabase("complete");
+  const chapter = data.chapters[1];
+  const minusZero = chapter.numbers.find((row) => row.Decimal.Signed === "-0");
+  const plusZero = chapter.numbers.find((row) => row.Decimal.Signed === "+0");
+  assert.ok(minusZero && plusZero, "both zero rows must exist");
+  assert.notEqual(minusZero.Octave.Lower.D, plusZero.Octave.Lower.D);
+});
+
+test("mergeDatabases concatenates chapters in order", () => {
+  const a = buildDatabase([0.5], 2, { description: "tiny", special: "binary" });
+  const b = buildDatabase([1], 4);
+  const merged = mergeDatabases([a, b], { version: 1, description: "merged" });
+  assert.deepEqual(
+    merged.chapters.map((chapter) => chapter.R),
+    [0.5, 1]
+  );
+  assert.equal(merged.chapters[0].special, "binary");
+  assert.equal(merged.meta.description, "merged");
+});
+
+/* ------------------------------------------------------------------------- */
+/* 5. Non-base-4 databases remain loadable                                   */
+/* ------------------------------------------------------------------------- */
+
+test("lanes.json loads and reports its format and axes", async () => {
+  const lanes = await loadDatabase("lanes");
+  assert.ok(lanes.format, "lanes.json must declare a format");
+  assert.ok(lanes.axes, "lanes.json must declare axes");
+  assert.equal(typeof lanes.R, "object");
+});
+
+test("octaves.json loads with its own base", async () => {
+  const octaves = await loadDatabase("octaves");
+  assert.ok(Array.isArray(octaves.chapters));
+  assert.ok(octaves.chapters.length > 0);
+});
+
+test("MathScript toJson has the canonical meta shape", () => {
+  const script = new MathScript([1, 2], 4);
+  const json = script.toJson();
+  assert.equal(json.meta.version, 1);
+  assert.equal(json.chapters.length, 2);
+  assert.deepEqual(Object.keys(json.chapters[0]), ["R", "base", "numbers"]);
+});
