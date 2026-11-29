@@ -1,0 +1,26 @@
+{
+  "name": "laegos-dataserver",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DataServer — HTTP API, number explorer and compatibility test suite for the canonical Laegna / Waveweaver JSON number databases. Built on DataCore.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/",
+    "test:python": "python3 test/python_compat.py",
+    "test:all": "node --test test/ && python3 test/python_compat.py"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "laegna",
+    "waveweaver",
+    "base4",
+    "number-database",
+    "laegos"
+  ],
+  "license": "CC-BY-4.0",
+  "dependencies": {}
+}
