@@ -1,3 +1,9 @@
+**[LaeGOS Alpha — live deployment](https://x00zkotiw3.dev.onappjet.com/)**
+
+![LaeGOS Alpha](LaeGOS-Alpha.png)
+
+<br>
+
 # Start here: the number system
 
 This repository contains a complete, tested number system: canonical JSON
@@ -75,10 +81,6 @@ tools/promote-to-main.sh          # fast-forwards main from appjet, refuses anyt
 The script stops unless `main` is an ancestor of `appjet`, so it can only ever fast-forward and never rewrites history. If you would rather have commits land on `main` directly, select `main` as the workspace branch in the AppJet settings and every later change goes there without a promotion step.
 
 ---
-
-![LaeGOS Alpha](LaeGOS-Alpha.png)
-
-<br>
 
 # LaeGOS-Alpha
 This is the initial repository to actually start develop one.
@@ -189,3 +191,7 @@ This will be the alpha version and it could *possibly* be basin of later version
 # Conclusion
 
 As it will be implemented in Jascascript, I will host it initially at neocities at the home page special folder; the first version will be portable, free and easy (to code...).
+
+<br>
+
+![LaeGOS Alpha](LaeGOS-Alpha.png)
