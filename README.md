@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Start here: the number system
 
 This repository contains a complete, tested number system: canonical JSON
@@ -49,6 +50,12 @@ npm start        # then open http://localhost:3000
 `DataServer` is a zero-dependency Node server that exposes the databases as JSON
 (`/api/databases`, `/api/database/numbers`, …), regenerates and diffs them live
 (`/api/verify`), and serves these documentation pages.
+=======
+Here is the deployment (by AppJet, as I used it's AI also to update the project):
+- ### [AppJet Deployment](https://x00zkotiw3.dev.onappjet.com/)
+
+Notice it's not very impressive compared to md documents you can find in github. Also notice that in our own forks or clones, this might be a different url here, of your personal deployments, tests or products.
+>>>>>>> origin/main
 
 ---
 
