@@ -14,6 +14,8 @@ that reproduces them exactly.
 | [DataCore/ExtensionsReference.md](LaeGOS-Skydrive/DataCore/ExtensionsReference.md) | `extensions.py` ↔ `extensions.js`: how features are added while the base rows stay canonical. |
 | [DataCore/Lanes.md](LaeGOS-Skydrive/DataCore/Lanes.md) · [LaneDatabase.md](LaeGOS-Skydrive/DataCore/LaneDatabase.md) | The four axes and the `SC5N` lane database. |
 | [DataCore/Contributing.md](LaeGOS-Skydrive/DataCore/Contributing.md) | How to run the tests, add data, and not break canonical output. |
+| [DataCore/DataFiles.md](LaeGOS-Skydrive/DataCore/DataFiles.md) | Every JSON data file in the repository (colour coding, `DataRfx`), with its shape and the tests that cover it. |
+| [DataCore/AIExtensionGuide.md](LaeGOS-Skydrive/DataCore/AIExtensionGuide.md) | The structural rule for AI agents and humans: frozen decoder, additive extensions, how to add a feature. |
 | [DataCore/Roadmap.md](LaeGOS-Skydrive/DataCore/Roadmap.md) | What is done, what is next, open questions. |
 
 ## Verify the data yourself

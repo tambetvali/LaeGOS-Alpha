@@ -13,6 +13,8 @@ canonical databases, both implementations, and how to contribute:
 | [LaneDatabase.md](LaneDatabase.md) | The `SC5N` lane database, field by field. |
 | [Operators.md](Operators.md) | What do I, O, A, E mean as operators, and how do they map onto the digits? |
 | [Contributing.md](Contributing.md) | How to run the tests and add data safely. |
+| [DataFiles.md](DataFiles.md) | Every JSON data file in the repository — colour coding, `DataRfx` reference sets — with shapes and automated checks. |
+| [AIExtensionGuide.md](AIExtensionGuide.md) | For AI agents and humans alike: the frozen decoder, additive extensions, and the loop for adding a feature. |
 | [Roadmap.md](Roadmap.md) | What is done, what is next, what is still open. |
 
 The two implementations live side by side and must agree exactly:

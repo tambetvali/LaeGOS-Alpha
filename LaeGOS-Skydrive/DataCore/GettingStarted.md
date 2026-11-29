@@ -138,4 +138,6 @@ browsing works without a Markdown viewer.
 - [DataServer index](../DataServer/index.html) — the server, its API and its test
   suites.
 - [Examples index](../Examples/index.html) — the canonical databases.
+- [DataFiles.md](./DataFiles.md) — every JSON data file in the repository, including the colour-coding and `DataRfx` datasets, and the tests that check them.
+- [AIExtensionGuide.md](./AIExtensionGuide.md) — the structural rule for extending the system (frozen decoder, additive passes), written for AI agents and humans alike.
 - [Repository start](../../README.md) — the project overview.
