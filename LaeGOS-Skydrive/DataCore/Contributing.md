@@ -71,9 +71,14 @@ runtime dependencies. `npm test` uses the Node test runner directly.
 | --- | --- | --- |
 | JavaScript | `test/compatibility.test.js` | `DataCore` regenerates all three canonical databases exactly, plus primitive parity (`num2let`, `num2hex`, hex labels, fractional `R`). |
 | Python | `test/python/test_canonical_python.py` | `decoder.py` and `extensions.py` regenerate the canonical files byte for byte, in a scratch directory. |
+| Fuzz | `test/fuzz.test.js` | The JavaScript port and `decoder.py` agree on 540 deterministic digit strings — not only on the strings that happen to appear in the canonical files. |
 
 The Python suite copies `Examples/*.py` and `*.json` into a temporary directory
 and runs the scripts there, so a test run can never damage the canonical files.
+
+The fuzz suite spawns `python3` once and streams its cases in as JSON, so it needs a
+`python3` on `PATH`. If Python is missing, that test fails with the interpreter error
+rather than quietly skipping — a compatibility claim you cannot check is not a pass.
 
 ## 5. Adding a radius or a base
 

@@ -8,8 +8,8 @@ next, and what would count as finished.
 | Area | State |
 | --- | --- |
 | Canonical data identified | Six JSON files in `Examples/` are canonical: `numbers.json`, `numbers.bin.json`, `complete.json`, `lanes.json`, `octaves.json`, `animation.json`. |
-| Python implementations tested | `decoder.py` and `extensions.py` reproduce every canonical file byte for byte (`pytest test/python`, 20 checks). |
-| JavaScript port | `DataCore` regenerates the three number databases exactly (`npm test`, 22 checks). |
+| Python implementations tested | `decoder.py` and `extensions.py` reproduce every canonical file byte for byte (`pytest test/python`, 22 checks). |
+| JavaScript port | `DataCore` regenerates the three number databases exactly (`npm test`, 37 checks). |
 | Fractional radius | `R = 0.5` / `base = 2` handled; digit length is `max(1, round(R))`. |
 | Tiny database documented | `numbers.bin.json` documented row by row. |
 | Lane database documented | `lanes.json` documented field by field, including the `SC5N` format tag. |
@@ -18,6 +18,7 @@ next, and what would count as finished.
 | Every JSON file documented | `DataFiles.md` covers the colour-coding and `DataRfx` datasets as well as the canonical databases; `datafiles.js` and `GET /api/data-files` check them, and `/api/dataset/:name` serves them. |
 | AI extension guide | `AIExtensionGuide.md` states the one structural rule (frozen decoder, additive extensions) and the loop for adding a feature, for AI agents and humans alike. |
 | Documentation is tested | `test/docs.test.js` verifies every served document exists and every relative documentation and navigation link resolves. |
+| Cross-implementation fuzzing | `test/fuzz.test.js` compares `decoder.py` with the JavaScript port on 540 deterministic digit strings — every base-4 string of length 1–4 plus 200 seeded random strings of length 5–12 — for both value functions, the waveweaver digits and `num2let`. |
 | Navigation pages | `index.html` in the root, `LaeGOS-Skydrive/`, `DataCore/`, `DataServer/` and `Examples/`, each able to build its GitHub, AppJet and Neocities address. |
 
 ## Next
@@ -31,14 +32,19 @@ glyph.
 *Acceptance:* opening `/` lists every database; selecting a chapter shows its rows;
 selecting a row shows its lane coordinates.
 
-### 2. Cross-implementation fuzzing
+### 2. Cross-implementation fuzzing — done
 
-Generate random radii/bases with `DataCore` and `decoder.py`, and compare. Today
-the comparison is over the four canonical radii; fuzzing would cover combinations
-the canonical files do not contain.
+`DataServer/test/fuzz.test.js` compares `decoder.py` with the JavaScript port on 540
+deterministic digit strings: every base-4 string of length 1–4, plus 200 seeded random
+strings of length 5–12. It checks `LaegnaValueBase4`, `WaveweaverValueBase4`,
+`WaveweaverDigitsBase4` and `num2let`, and additionally asserts the value functions are
+stable under re-entry (no shared mutable state between calls).
 
-*Acceptance:* a seeded fuzz run compares ≥ 100 generated chapters with zero diffs,
-and failures report the seed.
+*Acceptance:* met — zero diffs across the whole set. The generator is a seeded LCG rather
+than `Math.random`, so any future failure reproduces exactly from the printed digit string.
+
+Still open under this heading: fuzzing whole *chapters* — generated radii, bases and
+extension passes compared file against file — instead of only the value functions.
 
 ### 3. Lane database expansion
 
