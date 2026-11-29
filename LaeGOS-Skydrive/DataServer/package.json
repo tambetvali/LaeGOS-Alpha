@@ -9,6 +9,8 @@
     "start": "node server.js",
     "test": "node --test test/",
     "test:python": "python3 -m pytest test/python -q",
+    "test:ports": "node --test test/ports.test.js",
+    "test:go": "cd ../DataCore/ports/go && go test -v ./...",
     "test:all": "node --test test/ && python3 -m pytest test/python -q"
   },
   "engines": {
