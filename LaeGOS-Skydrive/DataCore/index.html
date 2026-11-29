@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"
+  data-repo-dir="LaeGOS-Skydrive/DataCore"
+  data-repository-root="https://github.com/tambetvali/LaeGOS-Alpha/"
+  data-appjet-root="https://x00zkotiw3.dev.onappjet.com/"
+  data-website-root="https://spireason.neocities.org/LaeGOS-Alpha/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Index of the DataCore documentation: the Laegna number system, its canonical databases and the JavaScript implementation.">
+  <title>DataCore — Laegna number system documentation</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0e1622; color: #eef4ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(1.2rem, 5vw, 4rem); background: linear-gradient(150deg, #0e1622, #16273d); }
+    main { width: min(64rem, 100%); margin: 0 auto; }
+    h1 { font-size: clamp(1.9rem, 4vw, 3rem); margin: 0 0 .3rem; }
+    h2 { margin: 2.2rem 0 .6rem; font-size: 1.25rem; }
+    a { color: #9ce5d0; }
+    p, li { color: #cfdcea; line-height: 1.55; }
+    .lede { color: #a9bdd4; }
+    .card { margin-top: 1.3rem; padding: 1.1rem 1.2rem; border: 1px solid #3c5group; }
+    .card { border: 1px solid #3c5675; border-radius: .9rem; background: #15243acc; }
+    .addresses p { margin: .45rem 0; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    caption { text-align: left; color: #a9bdd4; padding-bottom: .5rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #2c4259; vertical-align: top; }
+    th { color: #8fb2cf; font-weight: 600; }
+    code { background: #0c1420; padding: .1rem .35rem; border-radius: .3rem; overflow-wrap: anywhere; }
+    nav.crumbs { margin-bottom: 1rem; font-size: .9rem; }
+    footer { margin-top: 2.5rem; color: #8ea6bd; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="crumbs"><a href="../../index.html">LaeGOS-Alpha</a> / <a href="../index.html">LaeGOS-Skydrive</a> / DataCore</nav>
+
+    <h1>DataCore</h1>
+    <p class="lede">The Laegna number system as data: canonical JSON databases, the hand-written Python generators, and a JavaScript implementation tested to reproduce them exactly.</p>
+
+    <section class="card addresses" aria-labelledby="addresses">
+      <h2 id="addresses" style="margin-top:0">Where this folder lives</h2>
+      <p>GitHub: <a id="repo-link" href="https://github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore">github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore</a></p>
+      <p>AppJet: <a id="appjet-link" href="https://x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataCore/">x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataCore/</a></p>
+      <p>Neocities: <a id="neocities-link" href="https://spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataCore/">spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataCore/</a></p>
+      <p style="color:#8ea6bd">Each link is built from this folder's path, so the same rule gives you the address of any file you are reading.</p>
+    </section>
+
+    <h2>Start here</h2>
+    <div class="card">
+      <p><a href="./GettingStarted.md"><strong>GettingStarted.md</strong></a> — three reading paths: just use the numbers, understand the system, or build your own implementation. Read this first if you are unsure where you fit.</p>
+    </div>
+
+    <h2>Understand the number system</h2>
+    <table>
+      <caption>Concept pages, in suggested order.</caption>
+      <thead><tr><th>Page</th><th>What it gives you</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr><td>NumberSpace.md</td><td>What a Laegna number is, what radius <code>R</code> means, and how the space is indexed.</td><td><a href="./NumberSpace.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/NumberSpace.md">GitHub</a></td></tr>
+        <tr><td>Lanes.md</td><td>The four SC5N axes and what each lane carries.</td><td><a href="./Lanes.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/Lanes.md">GitHub</a></td></tr>
+        <tr><td>Operators.md</td><td>The four etalon operators as base-4 digits: <code>I=-2, O=-1, A=+1, E=+2</code>, with their lane coordinates.</td><td><a href="./Operators.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/Operators.md">GitHub</a></td></tr>
+        <tr><td>NumberDatabase.md</td><td>Every canonical JSON database, with the tiny binary database documented row by row.</td><td><a href="./NumberDatabase.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/NumberDatabase.md">GitHub</a></td></tr>
+        <tr><td>LaneDatabase.md</td><td>The local SC5N lane database, documented in full.</td><td><a href="./LaneDatabase.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/LaneDatabase.md">GitHub</a></td></tr>
+        <tr><td>DiscreteNumbers.md</td><td>The author's notes on discrete numbers.</td><td><a href="./DiscreteNumbers.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/DiscreteNumbers.md">GitHub</a></td></tr>
+        <tr><td>discrete_base4.md</td><td>Notes on base-4 discreteness.</td><td><a href="./discrete_base4.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/discrete_base4.md">GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Implement it</h2>
+    <table>
+      <thead><tr><th>Page</th><th>What it gives you</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr><td>DecoderReference.md</td><td><code>decoder.py</code> ↔ <code>decoder.js</code>: how every row of the database is produced.</td><td><a href="./DecoderReference.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/DecoderReference.md">GitHub</a></td></tr>
+        <tr><td>ExtensionsReference.md</td><td><code>extensions.py</code> ↔ <code>extensions.js</code>: how features are added while the base rows stay canonical.</td><td><a href="./ExtensionsReference.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ExtensionsReference.md">GitHub</a></td></tr>
+        <tr><td>Contributing.md</td><td>Run the tests, add data, and keep canonical output intact.</td><td><a href="./Contributing.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/Contributing.md">GitHub</a></td></tr>
+        <tr><td>Roadmap.md</td><td>What is done, what comes next, and the open questions.</td><td><a href="./Roadmap.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/Roadmap.md">GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Source and data</h2>
+    <div class="card">
+      <ul>
+        <li><a href="./src/decoder.js">src/decoder.js</a> — the number-space decoder (ES module, no dependencies).</li>
+        <li><a href="./src/extensions.js">src/extensions.js</a> — Bounds, Float, Octave and Order passes.</li>
+        <li><a href="./src/index.js">src/index.js</a> — entry point re-exporting both, plus the database builder.</li>
+        <li><a href="./package.json">package.json</a> — package manifest.</li>
+        <li><a href="../Examples/index.html">Examples</a> — the canonical JSON databases these modules are tested against.</li>
+        <li><a href="https://github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore/Cfx">Cfx/</a> — reference material for the folder.</li>
+        <li><a href="./Base4.png">Base4.png</a> — the base-4 digit reference image.</li>
+      </ul>
+    </div>
+
+    <h2>Prove it works</h2>
+    <div class="card">
+      <p>From the repository root, one command runs both suites:</p>
+      <p><code>npm test</code></p>
+      <p>It regenerates every canonical JSON file from the Python generators, compares them byte for byte, and checks that the JavaScript <code>DataCore</code> reproduces <code>numbers.json</code>, <code>numbers.bin.json</code> and <code>complete.json</code>. The canonical data is the specification: the scripts are tested against the JSON, never the other way round.</p>
+    </div>
+
+    <footer>DataCore · LaeGOS-Alpha · <a href="../DataServer/index.html">DataServer</a> · <a href="../../index.html">main folder</a></footer>
+  </main>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const dir = (root.dataset.repoDir || "").replace(/^\/+|\/+$/g, "");
+      const trim = (value) => `${String(value).replace(/\/+$/, "")}/`;
+      const repo = trim(root.dataset.repositoryRoot) + (dir ? `tree/main/${dir}` : "");
+      const appjet = trim(root.dataset.appjetRoot) + (dir ? `${dir}/` : "");
+      const site = trim(root.dataset.websiteRoot) + (dir ? `${dir}/` : "");
+      const set = (id, href) => {
+        const link = document.getElementById(id);
+        if (!link) return;
+        link.href = href;
+        link.textContent = href;
+      };
+      set("repo-link", repo);
+      set("appjet-link", appjet);
+      set("neocities-link", site);
+    })();
+  </script>
+</body>
+</html>
