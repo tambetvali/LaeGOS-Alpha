@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 
 import {
   buildDatabase,
+  buildTinyBinaryDatabase,
   applyExtensions,
   mergeDatabases,
   numberList,
@@ -189,7 +190,7 @@ test("Octave zeroes are separated into distinct positions", async () => {
 });
 
 test("mergeDatabases concatenates chapters in order", () => {
-  const a = buildDatabase([0.5], 2, { description: "tiny", special: "binary" });
+  const a = buildTinyBinaryDatabase();
   const b = buildDatabase([1], 4);
   const merged = mergeDatabases([a, b], { version: 1, description: "merged" });
   assert.deepEqual(

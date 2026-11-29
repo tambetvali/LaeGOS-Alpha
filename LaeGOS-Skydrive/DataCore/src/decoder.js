@@ -440,6 +440,55 @@ export function numberList(R = 1, base = 4) {
 }
 
 /**
+ * Rows of the tiny binary database, `Examples/numbers.bin.json`.
+ *
+ * This database is canonical too, but it is a deliberately MINIMAL export: each
+ * row keeps only the binary column, a single glyph, and drops the Num / Digits /
+ * Hex columns that the full base-4 export carries. Its negative-side row is
+ * signed "-1" (not "-8") because it has a single binary digit.
+ *
+ * DataCore reproduces it exactly instead of "upgrading" it, so the file stays
+ * canonical and every other implementation can diff against it.
+ *
+ * @returns {Array<object>}
+ */
+export function tinyBinaryNumberList() {
+  const rows = [
+    // Decimal block                                     glyph, and where it comes from
+    [{ Num: "0", Signed: "-inf", Hex: "0", Bin: "0" }, "W"], // negative infinity
+    [{ Num: "1", Signed: "-1", Hex: "1", Bin: "1" }, num2let([1])], // digit 1 -> "O"
+    [{ Num: 1.5, Signed: "-0", Hex: null, Bin: null }, "V"], // negative zero
+    [{ Num: 1.5, Signed: "+0", Hex: null, Bin: null }, "U"], // positive zero
+    [{ Num: "2", Signed: "+1", Hex: "2", Bin: "10" }, num2let([2])], // digit 2 -> "A"
+    [{ Num: "2inf", Signed: "+inf", Hex: null, Bin: null }, "\u2229"], // positive infinity
+  ];
+
+  return rows.map(([decimal, glyph]) => ({
+    Decimal: { ...decimal },
+    Wave: { Bin: glyph },
+    Laegna: { Bin: glyph },
+  }));
+}
+
+/**
+ * Build the canonical tiny binary database as a complete database object.
+ * @returns {{meta: object, chapters: Array<object>}}
+ */
+export function buildTinyBinaryDatabase() {
+  return {
+    meta: { version: 1, description: "Laegna / Waveweaver tiny number system" },
+    chapters: [
+      {
+        R: 0.5,
+        base: 2,
+        special: "binary",
+        numbers: tinyBinaryNumberList(),
+      },
+    ],
+  };
+}
+
+/**
  * Fill the Wave/Laegna Hex and Bin columns of one row in place.
  * @param {{Wave: object, Laegna: object}} row
  * @param {number} R
