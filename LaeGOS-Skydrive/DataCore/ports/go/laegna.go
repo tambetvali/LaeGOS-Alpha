@@ -48,6 +48,7 @@ const SpecialGlyphs = "WVU\u2229"
 // null (an odd radius has no hex label; a non-whole decimal has no labels).
 type Column struct {
 	Num    string
+	Signed string // only the Decimal column carries a sign label
 	Digits []int
 	Hex    string
 	HasHex bool
@@ -352,7 +353,7 @@ func specialRow(glyph, decimalNum, signed string, R int) Row {
 func decimalColumn(num, signed string) Column {
 	hex, hasHex := DecimalHexLabel(num)
 	bin, hasBin := DecimalBinLabel(num)
-	return Column{Num: num, Hex: hex, HasHex: hasHex, Bin: bin, HasBin: hasBin}
+	return Column{Num: num, Signed: signed, Hex: hex, HasHex: hasHex, Bin: bin, HasBin: hasBin}
 }
 
 // finish fills the Hex and Bin cells of the Wave and Laegna columns.

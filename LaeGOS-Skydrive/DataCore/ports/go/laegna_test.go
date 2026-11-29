@@ -134,7 +134,7 @@ func TestChapterVectors(t *testing.T) {
 		}
 		got := list[index]
 
-		checkColumn(t, R, index, "Decimal", got.Decimal, row[2], "", row[3], row[4], row[5])
+		checkColumn(t, R, index, "Decimal", got.Decimal, row[2], row[3], row[4], row[5])
 		checkColumn(t, R, index, "Wave", got.Wave, row[6], "", row[7], row[8])
 		checkColumn(t, R, index, "Laegna", got.Laegna, row[9], "", row[10], row[11])
 	}
@@ -145,11 +145,15 @@ func TestChapterVectors(t *testing.T) {
 	}
 }
 
-// checkColumn compares one column; signed is only used by the Decimal column.
+// checkColumn compares one column; signed is only used by the Decimal column,
+// so the Wave and Laegna calls pass "" and skip the check.
 func checkColumn(t *testing.T, R, index int, name string, got Column, num, signed, hex, bin string) {
 	t.Helper()
 	if got.Num != num {
 		t.Errorf("R=%d row %d %s.Num = %q, want %q", R, index, name, got.Num, num)
+	}
+	if signed != "" && got.Signed != signed {
+		t.Errorf("R=%d row %d %s.Signed = %q, want %q", R, index, name, got.Signed, signed)
 	}
 	wantHex, wantHasHex := nullable(hex)
 	if got.HasHex != wantHasHex || (wantHasHex && got.Hex != wantHex) {
@@ -159,7 +163,6 @@ func checkColumn(t *testing.T, R, index int, name string, got Column, num, signe
 	if got.HasBin != wantHasBin || (wantHasBin && got.Bin != wantBin) {
 		t.Errorf("R=%d row %d %s.Bin = (%q,%v), want (%q,%v)", R, index, name, got.Bin, got.HasBin, wantBin, wantHasBin)
 	}
-	_ = signed
 }
 
 // --- canonical database -----------------------------------------------------
@@ -251,9 +254,8 @@ func compareColumn(t *testing.T, R, index int, name string, got Column, want jso
 	if wantNum := rawNum(want.Num); got.Num != wantNum {
 		t.Errorf("R=%d row %d %s.Num = %q, canonical %q", R, index, name, got.Num, wantNum)
 	}
-	if want.Signed != "" && got.Num != "" && name == "Decimal" && want.Signed != "" {
-		// Signed lives in the Decimal column only; compared below.
-		_ = want.Signed
+	if name == "Decimal" && got.Signed != want.Signed {
+		t.Errorf("R=%d row %d Decimal.Signed = %q, canonical %q", R, index, got.Signed, want.Signed)
 	}
 	switch {
 	case want.Hex == nil && got.HasHex:
