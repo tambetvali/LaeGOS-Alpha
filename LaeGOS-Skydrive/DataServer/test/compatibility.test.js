@@ -261,7 +261,12 @@ test("R = 1 lane rows agree with the signed axes they cite", async () => {
     const row = steps["1"];
     assert.equal(row.Ten.Signed.Y, lanes.axes.SignedTen[glyph], `Ten.Signed ${glyph}`);
     assert.equal(row.Dec.Signed.Y, lanes.axes.SignedDec[glyph], `Dec.Signed ${glyph}`);
-    assert.equal(row.Ten.Signed.Y * -1, row.Ten.Signed.X, `Ten X/Y sign ${glyph}`);
+    // Each row records where its value came from; the citation must name the
+    // axis entry for this glyph, so the row and the axis cannot drift apart.
+    assert.equal(row.Ten.Signed.SrcY, `Axes.SignedTen["1"]["${glyph}"]`, `Ten provenance ${glyph}`);
+    assert.equal(row.Dec.Signed.SrcY, `Axes.SignedDec["1"]["${glyph}"]`, `Dec provenance ${glyph}`);
+    // At R = 1 the signed magnitude column is 2 for every operator.
+    assert.equal(row.Ten.Signed.X, 2, `Ten signed magnitude ${glyph}`);
   }
 });
 
