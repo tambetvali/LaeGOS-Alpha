@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"
+  data-repo-dir="LaeGOS-Skydrive/DataServer"
+  data-repository-root="https://github.com/tambetvali/LaeGOS-Alpha/"
+  data-appjet-root="https://x00zkotiw3.dev.onappjet.com/"
+  data-website-root="https://spireason.neocities.org/LaeGOS-Alpha/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DataServer: the dependency-free Node server that exposes the Laegna number databases over HTTP and verifies generators against them.">
+  <title>DataServer — API and compatibility checks</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0d1520; color: #edf3fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(1.2rem, 5vw, 4rem); background: linear-gradient(150deg, #0d1520, #152b3e); }
+    main { width: min(66rem, 100%); margin: 0 auto; }
+    h1 { font-size: clamp(1.9rem, 4vw, 3rem); margin: 0 0 .3rem; }
+    h2 { margin: 2.2rem 0 .6rem; font-size: 1.25rem; }
+    a { color: #9ce5d0; }
+    p, li { color: #cfdcea; line-height: 1.55; }
+    .lede { color: #a9bdd4; }
+    .card { margin-top: 1.2rem; padding: 1.1rem 1.2rem; border: 1px solid #35506b; border-radius: .9rem; background: #132234cc; }
+    .addresses p { margin: .45rem 0; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+    caption { text-align: left; color: #a9bdd4; padding-bottom: .5rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #2a3f55; vertical-align: top; }
+    th { color: #8fb2cf; font-weight: 600; }
+    code, pre { background: #0a121c; border-radius: .35rem; }
+    code { padding: .1rem .35rem; overflow-wrap: anywhere; }
+    pre { padding: .9rem 1rem; overflow-x: auto; font-size: .88rem; }
+    nav.crumbs { margin-bottom: 1rem; font-size: .9rem; }
+    footer { margin-top: 2.5rem; color: #8ea6bd; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="crumbs"><a href="../../index.html">LaeGOS-Alpha</a> / <a href="../index.html">LaeGOS-Skydrive</a> / DataServer</nav>
+
+    <h1>DataServer</h1>
+    <p class="lede">A dependency-free Node server with three jobs: serve the number databases as JSON, decode digits on demand, and verify that the canonical generators still reproduce the canonical JSON files.</p>
+
+    <section class="card addresses" aria-labelledby="addresses">
+      <h2 id="addresses" style="margin-top:0">Where this folder lives</h2>
+      <p>GitHub: <a id="repo-link" href="https://github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataServer">github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataServer</a></p>
+      <p>AppJet: <a id="appjet-link" href="https://x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataServer/">x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataServer/</a></p>
+      <p>Neocities: <a id="neocities-link" href="https://spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataServer/">spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataServer/</a></p>
+    </section>
+
+    <h2>Run it</h2>
+    <div class="card">
+      <pre>cd LaeGOS-Skydrive/DataServer
+npm start                 # serves the API and the static site on PORT (default 3000)
+npm test                  # node:test suite over the databases</pre>
+      <p>There is nothing to install: the server uses only Node built-ins, so a fresh clone runs immediately. It serves the API under <code>/api</code> and the existing static site from the repository root, so one process covers both.</p>
+    </div>
+
+    <h2>API</h2>
+    <table>
+      <caption>Every route is read-only. Parameters are query strings; <code>R</code> is the radius and defaults are shown below.</caption>
+      <thead><tr><th>Route</th><th>Returns</th></tr></thead>
+      <tbody>
+        <tr><td><a href="/api">/api</a></td><td>Index of the API: every resource and its parameters.</td></tr>
+        <tr><td><a href="/api/health">/api/health</a></td><td>Status, DataCore version, how many databases loaded, and which ones.</td></tr>
+        <tr><td><a href="/api/databases">/api/databases</a></td><td>Loaded databases plus the files found in Examples.</td></tr>
+        <tr><td>/api/database/&lt;name&gt;</td><td>One canonical database, e.g. <code>numbers</code>, <code>complete</code>, <code>lanes</code>, <code>octaves</code>.</td></tr>
+        <tr><td>/api/database/&lt;name&gt;/chapter?R=&lt;n&gt;</td><td>A single chapter of a database, selected by radius.</td></tr>
+        <tr><td>/api/number-space?R=1&amp;base=4</td><td>The whole decoded number space for a radius: bounds, corners and every row.</td></tr>
+        <tr><td>/api/decode?digits=112&amp;R=2&amp;base=4</td><td>One digit string decoded: glyphs, Laegna value, wave value and the matching database row.</td></tr>
+        <tr><td><a href="/api/verify">/api/verify</a></td><td>Runs the compatibility checks: regenerates the canonical databases and diffs them against the JSON on disk.</td></tr>
+        <tr><td><a href="/api/extensions">/api/extensions</a></td><td>The extension pipeline: each pass, its source file and what it requires.</td></tr>
+        <tr><td><a href="/api/docs">/api/docs</a></td><td>List of the documentation pages the server can serve.</td></tr>
+        <tr><td>/api/doc/&lt;name&gt;</td><td>One documentation page as markdown text.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What the server proves</h2>
+    <div class="card">
+      <ul>
+        <li>The Python generators (<a href="../Examples/decoder.py">decoder.py</a>, <a href="../Examples/extensions.py">extensions.py</a>) and the JavaScript port agree with the canonical JSON files.</li>
+        <li>The lane operators <code>I=-2, O=-1, A=+1, E=+2</code> in <a href="../DataCore/Operators.md">Operators.md</a> still match <a href="../Examples/lanes.json">lanes.json</a>.</li>
+        <li>Your own implementation can be checked the same way: point it at these files, or compare against <code>/api/verify</code>.</li>
+      </ul>
+    </div>
+
+    <h2>Read next</h2>
+    <div class="card">
+      <ul>
+        <li><a href="./README.md">README.md</a> — the full reference for every route and parameter.</li>
+        <li><a href="../DataCore/index.html">DataCore documentation</a> — the number space, the decoder and the extensions.</li>
+        <li><a href="../DataCore/Contributing.md">Contributing.md</a> — how to add a database or a pass without breaking canonical output.</li>
+        <li><a href="../DataCore/GettingStarted.md">GettingStarted.md</a> — pick the path that matches what you want to do.</li>
+      </ul>
+    </div>
+
+    <footer>DataServer · LaeGOS-Alpha · <a href="../Examples/index.html">Examples</a> · <a href="../DataCore/index.html">DataCore</a></footer>
+  </main>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const dir = (root.dataset.repoDir || "").replace(/^\/+|\/+$/g, "");
+      const trim = (value) => `${String(value).replace(/\/+$/, "")}/`;
+      const repo = trim(root.dataset.repositoryRoot) + (dir ? `tree/main/${dir}` : "");
+      const appjet = trim(root.dataset.appjetRoot) + (dir ? `${dir}/` : "");
+      const site = trim(root.dataset.websiteRoot) + (dir ? `${dir}/` : "");
+      const set = (id, href) => {
+        const link = document.getElementById(id);
+        if (!link) return;
+        link.href = href;
+        link.textContent = href;
+      };
+      set("repo-link", repo);
+      set("appjet-link", appjet);
+      set("neocities-link", site);
+    })();
+  </script>
+</body>
+</html>
