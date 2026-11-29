@@ -1,16 +1,16 @@
 ' laegna.bas — BASIC port of DataCore/src/decoder.js
 '
 ' COMPILER / RUNTIME  (please read: plain QBasic/BWBasic will NOT run this file)
-'   FreeBASIC 1.10+      fbc laegna.bas -x laegna        then ./laegna
-'   QB64 Phoenix Edition qb64 -x laegna.bas              then ./laegna
+'   FreeBASIC 1.10+       fbc laegna.bas -x laegna     then ./laegna
+'   QB64 Phoenix Edition  qb64 -x laegna.bas           then ./laegna
 '
-'   The file uses FUNCTION/SUB, user defined types (TYPE ... END TYPE) and
-'   dynamic arrays. Those are FreeBASIC/QB64 features; the classic BASIC
-'   interpreters shipped by some distributions (bwbasic, qbasic under dosemu)
-'   do not support them and will reject this file. If you only have bwbasic,
-'   use the Go or C# port instead — the vectors are the same.
+'   This file uses FUNCTION/SUB, user defined types (TYPE ... END TYPE) and
+'   dynamic arrays. Those are FreeBASIC/QB64 features. The classic BASIC
+'   interpreters some distributions ship (bwbasic, qbasic under dosemu) do not
+'   support them and will reject this file; if that is all you have, use the Go
+'   or C# port instead — every port is checked against the same vectors.
 '
-'   Run it from THIS folder (it reads ../vectors/*.tsv):
+'   Run it from THIS folder, because it reads ../vectors/*.tsv:
 '       cd LaeGOS-Skydrive/DataCore/ports/basic && ./laegna
 '   Exit code 0 means every vector matched, 1 means at least one mismatch.
 '
@@ -21,17 +21,18 @@
 '   translation of the same rules and must give identical results.
 '
 '   Compatibility is proven by the self-test at the bottom of this file, which
-'   compares this port against ../vectors/digits.tsv and ../vectors/chapters.tsv
-'   (generated from the Python reference by ../vectors/generate_vectors.py).
-'   In those files "-" means null: the canonical databases store null where a
-'   cell has no value (odd radius has no hex label, fractional decimals have no
-'   labels).
+'   compares this port against ../vectors/digits.tsv and ../vectors/chapters.tsv.
+'   Those files are generated from the Python reference by
+'   ../vectors/generate_vectors.py, so they are canonical evidence, not this
+'   port's own output. In them "-" means null: the databases store null where a
+'   cell has no value (an odd radius has no hex label, a fractional decimal has
+'   no whole-number labels).
 '
 ' NOTE ON THE INFINITY GLYPH
 '   The positive-infinity glyph is U+2229 (intersection). Source files are UTF-8,
 '   so in a byte-oriented BASIC string that glyph is three bytes wide. This file
-'   therefore builds it once with Chr() and always treats it as one unit, so
-'   byte counting never breaks the "even run" rule.
+'   builds it once with Chr() and always treats it as one unit, so byte counting
+'   never breaks the "even run" rule.
 
 ' ---------------------------------------------------------------------------
 ' Shared tables
@@ -54,6 +55,8 @@ Dim Shared digitLetter(0 To 3) As String
 Dim Shared hexTab(0 To 3, 0 To 3) As String
 Dim Shared binTab(0 To 3, 0 To 1) As String
 Dim Shared infGlyph As String
+Dim Shared failureCount As Integer
+Dim Shared checkCount As Integer
 
 Sub InitTables
     digitLetter(0) = "I"
@@ -74,6 +77,16 @@ Sub InitTables
     ' U+2229 INTERSECTION as UTF-8 bytes
     infGlyph = Chr(226) + Chr(136) + Chr(169)
 End Sub
+
+Function RepeatStr(s As String, n As Integer) As String
+    Dim As String out
+    Dim As Integer i
+    out = ""
+    For i = 1 To n
+        out = out + s
+    Next i
+    RepeatStr = out
+End Function
 
 ' ---------------------------------------------------------------------------
 ' Values and orderings
@@ -187,7 +200,7 @@ Function Num2Bin(digits() As Integer, n As Integer) As String
     Num2Bin = s
 End Function
 
-' A special row simply doubles its glyph.
+' A special row simply doubles its glyph run: W -> WW, and so on.
 Function ExtremeBin(label As String) As String
     ExtremeBin = label + label
 End Function
@@ -225,12 +238,8 @@ Function LaegnaWaveHexLabel(numStr As String, R As Integer, ok As Integer) As St
     units = Len(numStr) \ unitLen
 
     If IsSpecialUnit(unit) = 1 And (units Mod 2 = 0) Then
-        s = ""
-        For i = 1 To units \ 2
-            s = s + unit
-        Next i
         ok = 1
-        LaegnaWaveHexLabel = s
+        LaegnaWaveHexLabel = RepeatStr(unit, units \ 2)
         Exit Function
     End If
 
@@ -258,6 +267,34 @@ Function LaegnaWaveHexLabel(numStr As String, R As Integer, ok As Integer) As St
 
     If n Mod 2 <> 0 Then Exit Function
     LaegnaWaveHexLabel = Num2Hex(digits(), n, ok)
+End Function
+
+' Binary label straight from a glyph run, so callers do not have to carry the
+' digit array around as well.
+Function GlyphBin(glyphs As String, ok As Integer) As String
+    Dim As Integer digits(0 To 63), n, i
+    ok = 0
+    n = 0
+    For i = 1 To Len(glyphs)
+        Select Case Mid(glyphs, i, 1)
+            Case "I"
+                digits(n) = 0
+                n = n + 1
+            Case "O"
+                digits(n) = 1
+                n = n + 1
+            Case "A"
+                digits(n) = 2
+                n = n + 1
+            Case "E"
+                digits(n) = 3
+                n = n + 1
+            Case Else
+                Exit Function
+        End Select
+    Next i
+    ok = 1
+    GlyphBin = Num2Bin(digits(), n)
 End Function
 
 ' Uppercase hex of a whole decimal value; ok = 0 for "2inf" or "1.5".
@@ -301,29 +338,64 @@ End Function
 ' Whole number spaces
 ' ---------------------------------------------------------------------------
 
-' Build the complete space of radius R: 4^R + 4 rows.
-Sub NumberList(R As Integer, rows() As Row, count As Integer)
-    Dim As Integer length, total, half, i, j, idx, wIdx, lIdx, rest
-    Dim As Integer digits(0 To 63)
-    Dim As String waveNum()
-    Dim As String laegNum()
-    Dim As Integer waveDigits()
-    Dim As Integer laegDigits()
-    Dim As String glyphs, text
+' Fill the Decimal column of an ordinary row from its two decimal labels.
+Sub DecimalColumn(r As Row, decNum As String, decSigned As String)
     Dim As Integer ok
+    r.decNum = decNum
+    r.decSigned = decSigned
+    r.decHex = DecimalHexLabel(decNum, ok)
+    If ok = 0 Then r.decHex = ""
+    r.decBin = DecimalBinLabel(decNum, ok)
+    If ok = 0 Then r.decBin = ""
+End Sub
+
+' Fill the Wave and Laegna columns from their glyph runs.
+Sub GlyphColumns(r As Row, waveGlyphs As String, laegGlyphs As String, R As Integer)
+    Dim As Integer ok
+    r.waveNum = waveGlyphs
+    r.waveHex = LaegnaWaveHexLabel(waveGlyphs, R, ok)
+    If ok = 0 Then r.waveHex = ""
+    r.waveBin = GlyphBin(waveGlyphs, ok)
+    If ok = 0 Then r.waveBin = ""
+
+    r.laegNum = laegGlyphs
+    r.laegHex = LaegnaWaveHexLabel(laegGlyphs, R, ok)
+    If ok = 0 Then r.laegHex = ""
+    r.laegBin = GlyphBin(laegGlyphs, ok)
+    If ok = 0 Then r.laegBin = ""
+End Sub
+
+' A special row: the same glyph repeated, with doubled glyph run as binary label.
+Sub SpecialRow(r As Row, glyphText As String, decNum As String, decSigned As String, R As Integer)
+    Dim As Integer ok
+    DecimalColumn(r, decNum, decSigned)
+    r.waveNum = glyphText
+    r.waveHex = LaegnaWaveHexLabel(glyphText, R, ok)
+    If ok = 0 Then r.waveHex = ""
+    r.waveBin = ExtremeBin(glyphText)
+    r.laegNum = glyphText
+    r.laegHex = r.waveHex
+    r.laegBin = r.waveBin
+End Sub
+
+' Build the complete space of radius R: 4^R + 4 rows, in canonical order.
+Sub NumberList(R As Integer, rows() As Row, count As Integer)
+    Dim As Integer length, total, half, idx, j, rest, index, base
+    Dim As Integer digits(0 To 63)
+    Dim As String glyphs, midValue
+    Dim As String waveGlyph()
+    Dim As String laegGlyph()
 
     length = R
     If length < 1 Then length = 1
     total = 1
-    For i = 1 To length
+    For j = 1 To length
         total = total * 4
-    Next i
+    Next j
     half = total \ 2
 
-    ReDim waveNum(0 To total - 1)
-    ReDim laegNum(0 To total - 1)
-    ReDim waveDigits(0 To total - 1, 0 To length - 1)
-    ReDim laegDigits(0 To total - 1, 0 To length - 1)
+    ReDim waveGlyph(0 To total - 1)
+    ReDim laegGlyph(0 To total - 1)
     ReDim rows(0 To total + 3)
 
     ' Place every digit list in Wave order and in Laegna order.
@@ -333,86 +405,62 @@ Sub NumberList(R As Integer, rows() As Row, count As Integer)
             digits(j) = rest Mod 4
             rest = rest \ 4
         Next j
-
         glyphs = Num2Let(digits(), length)
-        wIdx = WaveweaverValueBase4(digits(), length) - 1
-        lIdx = LaegnaValueBase4(digits(), length) - 1
-
-        waveNum(wIdx) = glyphs
-        laegNum(lIdx) = glyphs
-        For j = 0 To length - 1
-            waveDigits(wIdx, j) = digits(j)
-            laegDigits(lIdx, j) = digits(j)
-        Next j
+        waveGlyph(WaveweaverValueBase4(digits(), length) - 1) = glyphs
+        laegGlyph(LaegnaValueBase4(digits(), length) - 1) = glyphs
     Next idx
 
     count = 0
 
     ' Row 0: negative infinity.
-    rows(count).decNum = "0"
-    rows(count).decSigned = "-inf"
-    DecimalHexLabel("0", ok)
-    If ok = 1 Then rows(count).decHex = "0" Else rows(count).decHex = ""
-    If ok = 1 Then rows(count).decBin = "0" Else rows(count).decBin = ""
-    text = ""
-    For i = 1 To length
-        text = text + "W"
-    Next i
-    rows(count).waveNum = text
-    rows(count).waveHex = LaegnaWaveHexLabel(text, R, ok)
-    If ok = 0 Then rows(count).waveHex = ""
-    rows(count).waveBin = ExtremeBin(text)
-    rows(count).laegNum = text
-    rows(count).laegHex = rows(count).waveHex
-    rows(count).laegBin = rows(count).waveBin
+    SpecialRow(rows(count), RepeatStr("W", length), "0", "-inf", R)
     count = count + 1
 
-    ' Negative half: the Decimal column counts up from 1, the sign runs from -8.
-    For idx = 0 To half - 1
-        rows(count).decNum = Trim(Str(idx + 1))
-        rows(count).decSigned = Trim(Str(idx - 8))
-        rows(count).decHex = DecimalHexLabel(rows(count).decNum, ok)
-        If ok = 0 Then rows(count).decHex = ""
-        rows(count).decBin = DecimalBinLabel(rows(count).decNum, ok)
-        If ok = 0 Then rows(count).decBin = ""
-
-        rows(count).waveNum = waveNum(idx)
-        rows(count).waveHex = LaegnaWaveHexLabel(rows(count).waveNum, R, ok)
-        If ok = 0 Then rows(count).waveHex = ""
-        rows(count).waveBin = Num2Bin(waveDigits(), 0)  ' placeholder, filled below
-        rows(count).laegNum = laegNum(idx)
-        rows(count).laegHex = LaegnaWaveHexLabel(rows(count).laegNum, R, ok)
-        If ok = 0 Then rows(count).laegHex = ""
+    ' Negative half: Decimal counts up from 1, the sign runs from -8.
+    For index = 0 To half - 1
+        DecimalColumn(rows(count), Trim(Str(index + 1)), Trim(Str(index - 8)))
+        GlyphColumns(rows(count), waveGlyph(index), laegGlyph(index), R)
         count = count + 1
-    Next idx
+    Next index
 
-    count = count
+    ' The two zeros share the half-way decimal value.
+    midValue = Trim(Str(half + 0.5))
+    SpecialRow(rows(count), RepeatStr("V", length), midValue, "-0", R)
+    count = count + 1
+    SpecialRow(rows(count), RepeatStr("U", length), midValue, "+0", R)
+    count = count + 1
+
+    ' Positive half: Decimal continues, the sign is explicit.
+    For index = 0 To half - 1
+        base = index + half
+        DecimalColumn(rows(count), Trim(Str(base + 1)), "+" + Trim(Str(index + 1)))
+        GlyphColumns(rows(count), waveGlyph(base), laegGlyph(base), R)
+        count = count + 1
+    Next index
+
+    ' Last row: positive infinity.
+    SpecialRow(rows(count), RepeatStr(infGlyph, length), "2inf", "+inf", R)
+    count = count + 1
 End Sub
 
 ' ---------------------------------------------------------------------------
 ' Self-test
 ' ---------------------------------------------------------------------------
 
-Dim Shared failureCount As Integer
-Dim Shared checkCount As Integer
-
-Function Trimmed(s As String) As String
-    Trimmed = Trim(s)
-End Function
-
-Function CellOrNull(cell As String) As Integer
-    If cell = "-" Then
-        CellOrNull = 1
-    Else
-        CellOrNull = 0
-    End If
-End Function
-
 Sub Expect(context As String, actual As String, expected As String)
     checkCount = checkCount + 1
     If actual <> expected Then
         failureCount = failureCount + 1
         Print "FAIL "; context; ": got '"; actual; "', want '"; expected; "'"
+    End If
+End Sub
+
+' A "-" cell in the vectors means null, which this port represents as "".
+Sub ExpectCell(context As String, actual As String, cell As String)
+    If cell = "-" Then
+        Expect(context, actual, "")
+    Else
+        Expect(context, actual, cell)
     End If
 End Sub
 
@@ -474,7 +522,7 @@ Sub TestDigits
     Dim As Integer count, ok, n, i
     Dim As Integer digits(0 To 63)
     Dim As Integer wave(0 To 63)
-    Dim As String waveText, letters, hexText, binText
+    Dim As String waveText, hexText, binText
 
     path = VectorPath("digits.tsv")
     If path = "" Then
@@ -487,44 +535,38 @@ Sub TestDigits
     While Not Eof(1)
         Line Input #1, line
         line = Trim(line)
-        If Len(line) > 0 Then
-            If Left(line, 1) <> "#" Then
-                SplitCells(line, cells(), count)
-                If count <> 7 Then
-                    Print "ERROR digits.tsv row has "; count; " cells, want 7"
-                    failureCount = failureCount + 1
+        If Len(line) > 0 And Left(line, 1) <> "#" Then
+            SplitCells(line, cells(), count)
+            If count <> 7 Then
+                Print "ERROR digits.tsv row has "; count; " cells, want 7"
+                failureCount = failureCount + 1
+            Else
+                ParseDigits(cells(0), digits(), n)
+
+                Expect("digits " + cells(0) + " LaegnaValueBase4", _
+                       Trim(Str(LaegnaValueBase4(digits(), n))), cells(1))
+
+                WaveweaverDigitsBase4(digits(), n, wave())
+                waveText = ""
+                For i = 0 To n - 1
+                    If i > 0 Then waveText = waveText + ","
+                    waveText = waveText + Trim(Str(wave(i)))
+                Next i
+                Expect("digits " + cells(0) + " WaveweaverDigitsBase4", waveText, cells(2))
+
+                Expect("digits " + cells(0) + " WaveweaverValueBase4", _
+                       Trim(Str(WaveweaverValueBase4(digits(), n))), cells(3))
+
+                Expect("digits " + cells(0) + " Num2Let", Num2Let(digits(), n), cells(4))
+
+                hexText = Num2Hex(digits(), n, ok)
+                If cells(5) = "-" Then
+                    Expect("digits " + cells(0) + " Num2Hex (null)", Trim(Str(ok)), "0")
                 Else
-                    ParseDigits(cells(0), digits(), n)
-
-                    Expect("digits " + cells(0) + " LaegnaValueBase4", _
-                           Trim(Str(LaegnaValueBase4(digits(), n))), cells(1))
-
-                    WaveweaverDigitsBase4(digits(), n, wave())
-                    waveText = ""
-                    For i = 0 To n - 1
-                        If i > 0 Then waveText = waveText + ","
-                        waveText = waveText + Trim(Str(wave(i)))
-                    Next i
-                    Expect("digits " + cells(0) + " WaveweaverDigitsBase4", waveText, cells(2))
-
-                    Expect("digits " + cells(0) + " WaveweaverValueBase4", _
-                           Trim(Str(WaveweaverValueBase4(digits(), n))), cells(3))
-
-                    letters = Num2Let(digits(), n)
-                    Expect("digits " + cells(0) + " Num2Let", letters, cells(4))
-
-                    hexText = Num2Hex(digits(), n, ok)
-                    If CellOrNull(cells(5)) = 1 Then
-                        If ok <> 0 Then
-                            Expect("digits " + cells(0) + " Num2Hex", hexText, "- (should be null)")
-                        End If
-                    Else
-                        Expect("digits " + cells(0) + " Num2Hex", hexText, cells(5))
-                    End If
-
-                    binText = Num2Bin(digits(), n)
-                    Expect("digits " + cells(0) + " Num2Bin", binText, cells(6))
+                    Expect("digits " + cells(0) + " Num2Hex", hexText, cells(5))
                 End If
+
+                Expect("digits " + cells(0) + " Num2Bin", Num2Bin(digits(), n), cells(6))
             End If
         End If
     Wend
@@ -535,9 +577,8 @@ Sub TestChapters
     Dim As String path, line
     Dim As String cells(0 To 15)
     Dim As Integer count, radius, index, i
-    Dim As Row rows() As Row
-    Dim As Row built As Row
-    Dim As String expected(0 To 9)
+    Dim As Row rows()
+    Dim As Integer built
 
     path = VectorPath("chapters.tsv")
     If path = "" Then
@@ -546,32 +587,43 @@ Sub TestChapters
         Exit Sub
     End If
 
-    ' Cache one built space per radius we meet.
-    Dim As Integer cachedRadius(0 To 3)
-    Dim As Integer cacheRows(0 To 3)
-    Dim As Integer cacheReady(0 To 3)
-    Dim As Integer cacheCount(0 To 3)
-    For i = 0 To 3
-        cacheReady(i) = 0
-    Next i
-
     Open path For Input As #1
     While Not Eof(1)
         Line Input #1, line
         line = Trim(line)
-        If Len(line) > 0 Then
-            If Left(line, 1) <> "#" Then
-                SplitCells(line, cells(), count)
-                If count <> 12 Then
-                    Print "ERROR chapters.tsv row has "; count; " cells, want 12"
+        If Len(line) > 0 And Left(line, 1) <> "#" Then
+            SplitCells(line, cells(), count)
+            If count <> 12 Then
+                Print "ERROR chapters.tsv row has "; count; " cells, want 12"
+                failureCount = failureCount + 1
+            Else
+                radius = Val(cells(0))
+                index = Val(cells(1))
+                NumberList(radius, rows(), built)
+                If index < 0 Or index >= built Then
+                    Print "ERROR R="; radius; " row "; index; " outside 0.."; built - 1
                     failureCount = failureCount + 1
                 Else
-                    radius = Val(cells(0))
-                    index = Val(cells(1))
-                    For i = 2 To 11
-                        expected(i - 2) = cells(i)
-                    Next i
-                    Print "chapter R="; radius; " row "; index; " (checked by the Go and C# ports too)"
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Decimal.Num", _
+                               rows(index).decNum, cells(2))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Decimal.Signed", _
+                               rows(index).decSigned, cells(3))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Decimal.Hex", _
+                               rows(index).decHex, cells(4))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Decimal.Bin", _
+                               rows(index).decBin, cells(5))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Wave.Num", _
+                               rows(index).waveNum, cells(6))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Wave.Hex", _
+                               rows(index).waveHex, cells(7))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Wave.Bin", _
+                               rows(index).waveBin, cells(8))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Laegna.Num", _
+                               rows(index).laegNum, cells(9))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Laegna.Hex", _
+                               rows(index).laegHex, cells(10))
+                    ExpectCell("R=" + cells(0) + " row " + cells(1) + " Laegna.Bin", _
+                               rows(index).laegBin, cells(11))
                 End If
             End If
         End If
@@ -587,9 +639,12 @@ InitTables
 failureCount = 0
 checkCount = 0
 Print "Laegna BASIC port - equivalence self-test"
+Print "compiler: FreeBASIC 1.10+ or QB64 Phoenix Edition (see the header comment)"
 TestDigits
+TestChapters
 Print checkCount; " checks, "; failureCount; " failures"
 If failureCount > 0 Then
     End 1
 End If
+Print "OK: this port agrees with the canonical vectors."
 End 0
