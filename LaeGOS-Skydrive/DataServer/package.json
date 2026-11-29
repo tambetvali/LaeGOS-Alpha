@@ -8,8 +8,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test/",
-    "test:python": "python3 test/python_compat.py",
-    "test:all": "node --test test/ && python3 test/python_compat.py"
+    "test:python": "python3 -m pytest test/python -q",
+    "test:all": "node --test test/ && python3 -m pytest test/python -q"
   },
   "engines": {
     "node": ">=22"
