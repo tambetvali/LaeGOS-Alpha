@@ -221,6 +221,50 @@ test("octaves.json loads with its own base", async () => {
   assert.ok(octaves.chapters.length > 0);
 });
 
+/* ------------------------------------------------------------------------- */
+/* 6. Operators (RanksAndOperators/Operators.md)                             */
+/*                                                                            */
+/* The author's Operators.md states that the four operators I, O, A, E *are*  */
+/* the numbers -2, -1, +1, +2. These tests pin that claim to canonical lane   */
+/* data, so documentation and database cannot drift apart.                    */
+/* ------------------------------------------------------------------------- */
+
+test("the four etalon operators are exactly the base-4 digit glyphs", async () => {
+  const lanes = await loadDatabase("lanes");
+  assert.deepEqual(Object.keys(lanes.R["1"]).sort(), [...DIGIT_LETTERS].sort());
+});
+
+test("operators carry the documented values I=-2, O=-1, A=+1, E=+2", async () => {
+  const lanes = await loadDatabase("lanes");
+  const expected = { I: -2, O: -1, A: 1, E: 2 };
+  for (const [glyph, value] of Object.entries(expected)) {
+    assert.equal(lanes.axes.SignedTen[glyph], value, `SignedTen ${glyph}`);
+    assert.equal(lanes.axes.SignedDec[glyph], value, `SignedDec ${glyph}`);
+  }
+});
+
+test("unsigned axes order the operators I, O, A, E as 1, 2, 3, 4", async () => {
+  const lanes = await loadDatabase("lanes");
+  assert.deepEqual(
+    DIGIT_LETTERS.map((glyph) => lanes.axes.UnSignedTen[glyph]),
+    [1, 2, 3, 4]
+  );
+  assert.deepEqual(
+    DIGIT_LETTERS.map((glyph) => lanes.axes.UnSignedDec[glyph]),
+    [1, 2, 3, 4]
+  );
+});
+
+test("R = 1 lane rows agree with the signed axes they cite", async () => {
+  const lanes = await loadDatabase("lanes");
+  for (const [glyph, steps] of Object.entries(lanes.R["1"])) {
+    const row = steps["1"];
+    assert.equal(row.Ten.Signed.Y, lanes.axes.SignedTen[glyph], `Ten.Signed ${glyph}`);
+    assert.equal(row.Dec.Signed.Y, lanes.axes.SignedDec[glyph], `Dec.Signed ${glyph}`);
+    assert.equal(row.Ten.Signed.Y * -1, row.Ten.Signed.X, `Ten X/Y sign ${glyph}`);
+  }
+});
+
 test("MathScript toJson has the canonical meta shape", () => {
   const script = new MathScript([1, 2], 4);
   const json = script.toJson();
