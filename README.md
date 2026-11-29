@@ -22,6 +22,7 @@ that reproduces them exactly.
 | [DataCore/Contributing.md](LaeGOS-Skydrive/DataCore/Contributing.md) | How to run the tests, add data, and not break canonical output. |
 | [DataCore/DataFiles.md](LaeGOS-Skydrive/DataCore/DataFiles.md) | Every JSON data file in the repository (colour coding, `DataRfx`), with its shape and the tests that cover it. |
 | [DataCore/AIExtensionGuide.md](LaeGOS-Skydrive/DataCore/AIExtensionGuide.md) | The structural rule for AI agents and humans: frozen decoder, additive extensions, how to add a feature. |
+| [DataCore/ports/README.md](LaeGOS-Skydrive/DataCore/ports/README.md) | The same decoder in Go, C#, Prolog and BASIC, each with a self-test against vectors generated from `decoder.py`. |
 | [DataCore/Roadmap.md](LaeGOS-Skydrive/DataCore/Roadmap.md) | What is done, what is next, open questions. |
 
 ## Verify the data yourself
