@@ -116,10 +116,11 @@ def test_hex_and_bin_labels():
 
 
 def test_countr_enumerates_base_four_tuples():
-    assert decoder.countR(1) == [[0], [1], [2], [3]]
-    assert len(decoder.countR(1)) == 4
-    assert len(decoder.countR(2)) == 16
-    assert len(decoder.countR(3)) == 64
+    # countR is a generator in the canonical script, so materialise it first.
+    assert list(decoder.countR(1)) == [[0], [1], [2], [3]]
+    assert len(list(decoder.countR(1))) == 4
+    assert len(list(decoder.countR(2))) == 16
+    assert len(list(decoder.countR(3))) == 64
 
 
 def test_waveweaver_and_laegna_columns_can_diverge():
