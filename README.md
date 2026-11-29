@@ -19,6 +19,12 @@ that reproduces them exactly.
 ## Verify the data yourself
 
 ```bash
+npm test            # from the repository root: runs both suites
+```
+
+Equivalently, from the server folder:
+
+```bash
 cd LaeGOS-Skydrive/DataServer
 npm run test:all
 ```

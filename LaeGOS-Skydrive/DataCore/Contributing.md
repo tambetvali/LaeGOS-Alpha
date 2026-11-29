@@ -41,15 +41,26 @@ Practically:
 
 ## 3. Running everything
 
+From the repository root, one command runs both suites:
+
+```bash
+npm test
+```
+
+From the server folder you can still run them separately:
+
 ```bash
 cd LaeGOS-Skydrive/DataServer
 
-npm test          # node --test test/          (DataCore vs canonical JSON)
+npm test              # node --test test/          (DataCore vs canonical JSON)
 npm run test:python   # pytest test/python -q  (decoder.py / extensions.py vs canonical JSON)
 npm run test:all      # both
 
-npm start         # http://localhost:3000
+npm start             # http://localhost:3000
 ```
+
+Both entry points call the same scripts: the root `npm test` simply delegates to
+`test:all` in `DataServer`, so there is one definition of the suite, not two.
 
 No install step is needed for the tests or the server: the project has zero
 runtime dependencies. `npm test` uses the Node test runner directly.
