@@ -144,7 +144,10 @@ test("hex and bin labels follow the canonical tables", () => {
 });
 
 test("infinity glyphs collapse for repeated digits", () => {
-  assert.equal(laegnaWaveHexLabel("W", 1), "W");
+  // Canonical data (Examples/numbers.json, R = 1) stores Hex null for the
+  // single glyph "W": a half pair has no hex label. From R = 2 the repeated
+  // special glyph collapses to half as many glyphs.
+  assert.equal(laegnaWaveHexLabel("W", 1), null);
   assert.equal(laegnaWaveHexLabel("WW", 2), "W");
   assert.equal(laegnaWaveHexLabel("WWWW", 4), "WW");
 });

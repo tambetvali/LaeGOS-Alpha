@@ -148,11 +148,13 @@ export function WaveweaverValueBase4(digits) {
 /**
  * Render a digit list as Laegna glyphs.
  *   num2let([0, 1, 2, 3]) === "IOAE"
- * @param {number[]} digits
+ * A single digit is accepted as a convenience: num2let(0) === "I".
+ * @param {number[]|number} digits
  * @returns {string}
  */
 export function num2let(digits) {
-  return digits.map((d) => DIGIT_LETTERS[d]).join("");
+  const list = Array.isArray(digits) ? digits : [digits];
+  return list.map((d) => DIGIT_LETTERS[d]).join("");
 }
 
 /**
