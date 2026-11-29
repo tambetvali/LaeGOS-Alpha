@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"
+  data-repo-dir="LaeGOS-Skydrive/DataCore/ports"
+  data-repository-root="https://github.com/tambetvali/LaeGOS-Alpha/"
+  data-appjet-root="https://x00zkotiw3.dev.onappjet.com/"
+  data-website-root="https://spireason.neocities.org/LaeGOS-Alpha/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Language ports of the Laegna decoder: the same number space rules in Go, C#, Prolog and BASIC, measured against shared vectors generated from the canonical Python script.">
+  <title>Language ports — Laegna decoder in Go, C#, Prolog and BASIC</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0e1622; color: #eef4ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(1.2rem, 5vw, 4rem); background: linear-gradient(150deg, #0e1622, #16273d); }
+    main { width: min(64rem, 100%); margin: 0 auto; }
+    h1 { font-size: clamp(1.9rem, 4vw, 3rem); margin: 0 0 .3rem; }
+    h2 { margin: 2.2rem 0 .6rem; font-size: 1.25rem; }
+    a { color: #9ce5d0; }
+    p, li { color: #cfdcea; line-height: 1.55; }
+    .lede { color: #a9bdd4; }
+    .card { margin-top: 1.3rem; padding: 1.1rem 1.2rem; border: 1px solid #3c5675; border-radius: .9rem; background: #15243acc; }
+    .addresses p { margin: .45rem 0; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    caption { text-align: left; color: #a9bdd4; padding-bottom: .5rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #2c4259; vertical-align: top; }
+    th { color: #8fb2cf; font-weight: 600; }
+    code { background: #0c1420; padding: .1rem .35rem; border-radius: .3rem; overflow-wrap: anywhere; }
+    nav.crumbs { margin-bottom: 1rem; font-size: .9rem; }
+    .warn { border-left: 3px solid #d9a441; }
+    footer { margin-top: 2.5rem; color: #8ea6bd; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="crumbs"><a href="../../../index.html">LaeGOS-Alpha</a> / <a href="../../index.html">LaeGOS-Skydrive</a> / <a href="../index.html">DataCore</a> / ports</nav>
+
+    <h1>Language ports</h1>
+    <p class="lede">The same Laegna number space rules written in Go, C#, Prolog and BASIC, so you can read them in a language you already use — and so the rules are proven by more than one implementation.</p>
+
+    <section class="card addresses" aria-labelledby="addresses">
+      <h2 id="addresses" style="margin-top:0">Where this folder lives</h2>
+      <p>GitHub: <a id="repo-link" href="https://github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore/ports">github.com/tambetvali/LaeGOS-Alpha/tree/main/LaeGOS-Skydrive/DataCore/ports</a></p>
+      <p>AppJet: <a id="appjet-link" href="https://x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataCore/ports/">x00zkotiw3.dev.onappjet.com/LaeGOS-Skydrive/DataCore/ports/</a></p>
+      <p>Neocities: <a id="neocities-link" href="https://spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataCore/ports/">spireason.neocities.org/LaeGOS-Alpha/LaeGOS-Skydrive/DataCore/ports/</a></p>
+      <p style="color:#8ea6bd">Each address is built from this folder's path, so the same rule gives you the location of any file here.</p>
+    </section>
+
+    <h2>Read first</h2>
+    <div class="card">
+      <p><a href="./README.md"><strong>README.md</strong></a> — the canonical order of authority, the shared vectors, the exact command for each compiler, and what "verified" means in this folder. <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/README.md">GitHub copy</a></p>
+    </div>
+
+    <h2>The ports</h2>
+    <table>
+      <caption>Each port is a translation of the same rules. If a port disagrees with the canonical Python script, the port is wrong.</caption>
+      <thead><tr><th>Port</th><th>Compiler you need</th><th>Test command</th><th>Status here</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Go</strong></td>
+          <td>Go 1.21+</td>
+          <td><code>go test ./...</code></td>
+          <td>Executed and passing — digit vectors, chapter vectors and the full <code>numbers.json</code> comparison</td>
+          <td><a href="./go/README.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/go/README.md">GitHub</a></td>
+        </tr>
+        <tr>
+          <td><strong>C#</strong></td>
+          <td>.NET 8 SDK, or Mono <code>mcs</code></td>
+          <td><code>dotnet run</code></td>
+          <td>Written with a dependency-free self-test; not executed here (no .NET or Mono in this sandbox)</td>
+          <td><a href="./csharp/README.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/csharp/README.md">GitHub</a></td>
+        </tr>
+        <tr>
+          <td><strong>Prolog</strong></td>
+          <td>SWI-Prolog 7.4+</td>
+          <td><code>swipl -g run_tests -t halt test_laegna.pl</code></td>
+          <td>Written with plunit tests; not executed here (no SWI-Prolog in this sandbox)</td>
+          <td><a href="./prolog/README.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/prolog/README.md">GitHub</a></td>
+        </tr>
+        <tr>
+          <td><strong>BASIC</strong></td>
+          <td>FreeBASIC 1.10+ or QB64 Phoenix Edition</td>
+          <td><code>fbc laegna.bas -x laegna &amp;&amp; ./laegna</code></td>
+          <td>Written with a vector self-test; not executed here (no FreeBASIC in this sandbox)</td>
+          <td><a href="./basic/README.md">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/basic/README.md">GitHub</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>The shared vectors</h2>
+    <p>Every port is measured against the same generated files. They are produced by running the canonical Python decoder, so they are evidence rather than any port's own output.</p>
+    <table>
+      <thead><tr><th>File</th><th>Contents</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr><td><code>vectors/digits.tsv</code></td><td>90 cases: every digit string of length 1–3 with its <code>LaegnaValueBase4</code>, <code>WaveweaverDigitsBase4</code>, <code>WaveweaverValueBase4</code>, <code>num2let</code>, <code>num2hex</code> and <code>num2bin</code> values.</td><td><a href="./vectors/digits.tsv">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/vectors/digits.tsv">GitHub</a></td></tr>
+        <tr><td><code>vectors/chapters.tsv</code></td><td>28 rows: the complete chapters for radius 1 and 2, all twelve cells per row.</td><td><a href="./vectors/chapters.tsv">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/vectors/chapters.tsv">GitHub</a></td></tr>
+        <tr><td><code>vectors/generate_vectors.py</code></td><td>Regenerates both files from the canonical decoder: <code>python3 vectors/generate_vectors.py</code></td><td><a href="./vectors/generate_vectors.py">local</a> · <a href="https://github.com/tambetvali/LaeGOS-Alpha/blob/main/LaeGOS-Skydrive/DataCore/ports/vectors/generate_vectors.py">GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Order of authority</h2>
+    <ol>
+      <li><code>LaeGOS-Skydrive/Examples/decoder.py</code> — the hand-written canonical script.</li>
+      <li><code>LaeGOS-Skydrive/Examples/numbers.json</code> and <code>complete.json</code> — the canonical databases produced by that script.</li>
+      <li><code>../src/decoder.js</code> — the JavaScript translation of the same rules; it may differ in style, never in results.</li>
+      <li>This folder — each port is a translation of the same rules.</li>
+    </ol>
+
+    <div class="card warn">
+      <p style="margin:0"><strong>Do not reverse that order.</strong> If a port and the canonical script disagree, fix the port. The vectors exist so this is a measurement rather than a matter of opinion.</p>
+    </div>
+
+    <footer>
+      <p>Related: <a href="../index.html">DataCore index</a> · <a href="../DecoderReference.md">DecoderReference.md</a> · <a href="../ExtensionsReference.md">ExtensionsReference.md</a> · <a href="../AIExtensionGuide.md">AIExtensionGuide.md</a> · <a href="../../DataServer/index.html">DataServer</a></p>
+      <p>The canonical data lives in <a href="../../../LaeGOS-Skydrive/Examples/numbers.json">Examples/numbers.json</a>; the number system itself is described in <a href="../NumberSpace.md">NumberSpace.md</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
