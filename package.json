@@ -1,0 +1,18 @@
+{
+  "name": "laegos-alpha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LaeGOS Alpha — canonical Laegna / Waveweaver number databases, the DataCore JavaScript library and the DataServer API. Run `npm test` from this folder to check every implementation against the canonical JSON databases.",
+  "scripts": {
+    "start": "node LaeGOS-Skydrive/DataServer/server.js",
+    "test": "npm --prefix LaeGOS-Skydrive/DataServer run test:all",
+    "test:js": "npm --prefix LaeGOS-Skydrive/DataServer test",
+    "test:py": "npm --prefix LaeGOS-Skydrive/DataServer run test:python"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": ["laegna", "waveweaver", "base4", "number-database", "laegos"],
+  "license": "CC-BY-4.0",
+  "dependencies": {}
+}

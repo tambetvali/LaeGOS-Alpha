@@ -1,7 +1,78 @@
+# Start here: the number system
+
+This repository contains a complete, tested number system: canonical JSON
+databases, the hand-written Python generators, and a JavaScript implementation
+that reproduces them exactly.
+
+**If you want to build your own implementation, read these first:**
+
+| Page | What it gives you |
+| --- | --- |
+| [DataCore/NumberSpace.md](LaeGOS-Skydrive/DataCore/NumberSpace.md) | What a Laegna number is; what radius `R` means. |
+| [DataCore/NumberDatabase.md](LaeGOS-Skydrive/DataCore/NumberDatabase.md) | Every canonical JSON file, with the tiny binary database documented row by row. |
+| [DataCore/DecoderReference.md](LaeGOS-Skydrive/DataCore/DecoderReference.md) | `decoder.py` ↔ `decoder.js`: how rows are built. |
+| [DataCore/ExtensionsReference.md](LaeGOS-Skydrive/DataCore/ExtensionsReference.md) | `extensions.py` ↔ `extensions.js`: how features are added while the base rows stay canonical. |
+| [DataCore/Lanes.md](LaeGOS-Skydrive/DataCore/Lanes.md) · [LaneDatabase.md](LaeGOS-Skydrive/DataCore/LaneDatabase.md) | The four axes and the `SC5N` lane database. |
+| [DataCore/Contributing.md](LaeGOS-Skydrive/DataCore/Contributing.md) | How to run the tests, add data, and not break canonical output. |
+| [DataCore/DataFiles.md](LaeGOS-Skydrive/DataCore/DataFiles.md) | Every JSON data file in the repository (colour coding, `DataRfx`), with its shape and the tests that cover it. |
+| [DataCore/AIExtensionGuide.md](LaeGOS-Skydrive/DataCore/AIExtensionGuide.md) | The structural rule for AI agents and humans: frozen decoder, additive extensions, how to add a feature. |
+| [DataCore/Roadmap.md](LaeGOS-Skydrive/DataCore/Roadmap.md) | What is done, what is next, open questions. |
+
+## Verify the data yourself
+
+```bash
+npm test            # from the repository root: runs both suites
+```
+
+Equivalently, from the server folder:
+
+```bash
+cd LaeGOS-Skydrive/DataServer
+npm run test:all
+```
+
+This checks, without installing anything:
+
+* `decoder.py` and `extensions.py` regenerate every canonical JSON file in
+  `LaeGOS-Skydrive/Examples/` byte for byte;
+* the JavaScript `DataCore` library reproduces `numbers.json`,
+  `numbers.bin.json` and `complete.json` exactly.
+
+The canonical data is the specification: the scripts are tested against the JSON
+files, not the other way round.
+
+## Explore it in a browser
+
+```bash
+cd LaeGOS-Skydrive/DataServer
+npm start        # then open http://localhost:3000
+```
+
+`DataServer` is a zero-dependency Node server that exposes the databases as JSON
+(`/api/databases`, `/api/database/numbers`, …), regenerates and diffs them live
+(`/api/verify`), and serves these documentation pages.
+## Deployments
+
 Here is the deployment (by AppJet, as I used it's AI also to update the project):
 - ### [AppJet Deployment](https://x00zkotiw3.dev.onappjet.com/)
 
 Notice it's not very impressive compared to md documents you can find in github. Also notice that in our own forks or clones, this might be a different url here, of your personal deployments, tests or products.
+
+The same static site is published at [spireason.neocities.org/LaeGOS-Alpha](https://spireason.neocities.org/LaeGOS-Alpha/). The GitHub folder for any page is its path after `tree/main/`.
+
+Every document is reachable from two indexes: [LaeGOS-Skydrive/DataCore/index.html](LaeGOS-Skydrive/DataCore/index.html) for the number system and [LaeGOS-Skydrive/DataServer/index.html](LaeGOS-Skydrive/DataServer/index.html) for the server and tests. [GettingStarted.md](LaeGOS-Skydrive/DataCore/GettingStarted.md) offers three reading paths: use the numbers, understand them, or implement them.
+
+## Keeping a single visible branch
+
+Work happens on `appjet` and is promoted to `main`, so `main` always shows the current, tested state and `appjet` stays available as the recovery point.
+
+To promote:
+
+```bash
+tools/promote-to-main.sh          # fast-forwards main from appjet, refuses anything unsafe
+```
+
+The script stops unless `main` is an ancestor of `appjet`, so it can only ever fast-forward and never rewrites history. If you would rather have commits land on `main` directly, select `main` as the workspace branch in the AppJet settings and every later change goes there without a promotion step.
 
 ---
 

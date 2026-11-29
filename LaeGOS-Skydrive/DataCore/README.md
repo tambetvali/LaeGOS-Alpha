@@ -1,3 +1,38 @@
+# DataCore
+
+**New here? Read these pages in order.** They document the number space, the
+canonical databases, both implementations, and how to contribute:
+
+| Page | What it answers |
+| --- | --- |
+| [NumberSpace.md](NumberSpace.md) | What is a Laegna number? What does radius `R` mean? |
+| [NumberDatabase.md](NumberDatabase.md) | What is in each canonical JSON file? (tiny binary DB documented row by row) |
+| [DecoderReference.md](DecoderReference.md) | How does `decoder.py` / `decoder.js` build the rows? |
+| [ExtensionsReference.md](ExtensionsReference.md) | How does `extensions.py` add features without breaking the canonical rows? |
+| [Lanes.md](Lanes.md) | What are the four axes? |
+| [LaneDatabase.md](LaneDatabase.md) | The `SC5N` lane database, field by field. |
+| [Operators.md](Operators.md) | What do I, O, A, E mean as operators, and how do they map onto the digits? |
+| [Contributing.md](Contributing.md) | How to run the tests and add data safely. |
+| [DataFiles.md](DataFiles.md) | Every JSON data file in the repository — colour coding, `DataRfx` reference sets — with shapes and automated checks. |
+| [AIExtensionGuide.md](AIExtensionGuide.md) | For AI agents and humans alike: the frozen decoder, additive extensions, and the loop for adding a feature. |
+| [Roadmap.md](Roadmap.md) | What is done, what is next, what is still open. |
+
+The two implementations live side by side and must agree exactly:
+
+| | Python (canonical, hand-written) | JavaScript (this folder) |
+| --- | --- | --- |
+| Decoder | `../Examples/decoder.py` | `src/decoder.js` |
+| Extensions | `../Examples/extensions.py` | `src/extensions.js` |
+| Entry point | `python3 -c "import decoder"` | `src/index.js` |
+
+Quick check that everything still agrees:
+
+```bash
+cd ../DataServer && npm run test:all
+```
+
+---
+
 # AI Coding Report
 
 I made DataCode with AI, then DataLib with AI.
