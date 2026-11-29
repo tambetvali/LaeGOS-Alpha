@@ -11,6 +11,7 @@ canonical databases, both implementations, and how to contribute:
 | [ExtensionsReference.md](ExtensionsReference.md) | How does `extensions.py` add features without breaking the canonical rows? |
 | [Lanes.md](Lanes.md) | What are the four axes? |
 | [LaneDatabase.md](LaneDatabase.md) | The `SC5N` lane database, field by field. |
+| [Operators.md](Operators.md) | What do I, O, A, E mean as operators, and how do they map onto the digits? |
 | [Contributing.md](Contributing.md) | How to run the tests and add data safely. |
 | [Roadmap.md](Roadmap.md) | What is done, what is next, what is still open. |
 
