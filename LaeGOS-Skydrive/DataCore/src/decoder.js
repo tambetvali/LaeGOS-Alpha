@@ -518,3 +518,37 @@ export class MathScript {
     };
   }
 }
+
+/**
+ * Build a canonical database object in the exact shape of the files written by
+ * decoder.py (`Examples/numbers.json`, `Examples/numbers.bin.json`).
+ *
+ * @param {number[]} [RList=[1,2,3,4]] radii, one chapter each
+ * @param {number} [base=4] base
+ * @param {object} [options]
+ * @param {string} [options.description] meta.description
+ * @param {string|Record<string,string>} [options.special] chapter `special`
+ *   flag, either for every chapter or keyed by R (e.g. "binary")
+ * @returns {{meta: object, chapters: Array<object>}}
+ */
+export function buildDatabase(RList = [1, 2, 3, 4], base = 4, options = {}) {
+  const {
+    description = "Laegna / Waveweaver number system export",
+    special = null,
+  } = options;
+
+  const json = new MathScript(RList, base, description).toJson();
+  if (special) {
+    for (const chapter of json.chapters) {
+      const flag = typeof special === "string" ? special : special[String(chapter.R)];
+      if (!flag) continue;
+      // Rebuild the chapter so `special` sits before `numbers`, as in the
+      // canonical file.
+      const numbers = chapter.numbers;
+      const rebuilt = { R: chapter.R, base: chapter.base, special: flag, numbers };
+      for (const key of Object.keys(chapter)) delete chapter[key];
+      Object.assign(chapter, rebuilt);
+    }
+  }
+  return json;
+}
