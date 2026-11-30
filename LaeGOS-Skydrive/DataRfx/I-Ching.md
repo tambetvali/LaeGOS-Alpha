@@ -2,6 +2,11 @@ This is an article by ChatGPT, to compare my order and book (traditional order).
 
 ***Notice:*** order given by me is most convenient in automated processing and linear interpretation, while the book order keeps all the complexities in mind of the author, not necessarily linear - altough aware of the linear order, he does many modifications.
 
+Notice there are some interactive demonstrations:
+- [I Ching](https://laegna-octave-cosmos.lovable.app/iching) in lovable app.
+- [I Ching Physics](https://laegna-octave-cosmos.lovable.app/physics) in lovable app.
+- [I Ching](https://3u3jh0j5e37l0z14zwciypxxa.bolt.host/) and physics are available in bolt app.
+
 # The Laegna Binary-Strict I Ching Order
 ## A structural analysis of polarity, trigrams, hexagrams, colors and Chinese cosmology
 
